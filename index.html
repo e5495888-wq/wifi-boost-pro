@@ -350,16 +350,18 @@ return words[lang]?.[key]||words.ru[key]||key;
 }
 
 function applyLanguage(){
-document.documentElement.lang=lang;
-document.body.dir=lang==="ar"?"rtl":"ltr";
-document.querySelectorAll("nav button").forEach((b,i)=>{
-b.lastChild.textContent=t(["home","analysis","stability","tips","settings"][i]);
-});
-$("start").textContent=t("start");
-$("clearHistory").textContent=t("clear");
-$("reset").textContent=t("reset");
-$("language").value=lang;
-$("netStatus").textContent=navigator.onLine?t("online"):t("offline");
+  document.documentElement.lang=lang;
+  document.body.dir=lang==="ar"?"rtl":"ltr";
+
+  document.querySelectorAll("nav button").forEach((b,i)=>{
+    b.lastChild.textContent=t(["home","analysis","stability","tips","settings"][i]);
+  });
+
+  $("start").textContent=t("start");
+  $("clearHistory").textContent=t("clear");
+  $("reset").textContent=t("reset");
+  $("language").value=lang;
+  $("netStatus").textContent=navigator.onLine?t("online"):t("offline");
 }
 
 function showPage(id){
@@ -587,6 +589,8 @@ async function runTest(){
 }
 
 $("start").addEventListener("click",runTest);
+applyLanguage();
+applyTheme();
 renderHistory();
 drawChart();
 })();
