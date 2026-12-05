@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050b18">
-<title>WiFi BOOST PRO 6.0</title>
+<title>WiFi BOOST PRO 7.0</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -77,15 +77,15 @@ canvas{width:100%;height:220px;display:block}
 <body>
 <main>
 <h1>⚡ WIFI BOOST PRO</h1>
-<div class="sub">PREMIUM EDITION · VERSION 6.0</div>
+<div class="sub">ПРЕМИУМ-ВЕРСИЯ · 7.0</div>
 
 <div class="card">
 <h3>📡 Состояние сети</h3>
-<div class="quality" id="network">Проверяем подключение...</div>
+<div id="network">Проверяем подключение...</div>
 <div class="stats">
- <div class="stat"><small>Download</small><div class="value" id="down">—</div><small>Mbps</small></div>
- <div class="stat"><small>Upload</small><div class="value" id="up">—</div><small>Mbps</small></div>
- <div class="stat"><small>Latency</small><div class="value" id="ping">—</div><small>мс*</small></div>
+ <div class="stat"><small>Загрузка</small><div class="value" id="down">—</div><small>Мбит/с</small></div>
+ <div class="stat"><small>Отдача</small><div class="value" id="up">—</div><small>Мбит/с</small></div>
+ <div class="stat"><small>Задержка</small><div class="value" id="ping">—</div><small>мс*</small></div>
 </div>
 <p id="status">Готов к проверке</p>
 <button class="primary" id="test">🚀 ЗАПУСТИТЬ ПРОВЕРКУ</button>
@@ -108,13 +108,44 @@ canvas{width:100%;height:220px;display:block}
 </div>
 
 <div class="card">
+<h3>📶 Анализ стабильности</h3>
+<div class="stats">
+ <div class="stat">
+  <small>Средний ответ</small>
+  <div class="value" id="stableAvg">—</div>
+  <small>мс</small>
+ </div>
+ <div class="stat">
+  <small>Джиттер</small>
+  <div class="value" id="stableJitter">—</div>
+  <small>мс</small>
+ </div>
+ <div class="stat">
+  <small>Успешно</small>
+  <div class="value" id="stableSuccess">—</div>
+  <small>из 8</small>
+ </div>
+</div>
+<div class="tip" id="stableServer">
+Доступность тестового сервера: ожидаем проверку.
+</div>
+<div class="tip" id="stableFailed">
+Неудачные запросы: —
+</div>
+<div class="tip" id="stableInfo">
+Проверка стабильности ещё не проводилась.
+</div>
+<small>Джиттер здесь рассчитывается по разнице между последовательными HTTP-ответами. Это приблизительная оценка, не сетевой джиттер.</small>
+</div>
+
+<div class="card">
 <h3>📊 График скорости</h3>
 <div class="legend">
- <span><i class="dot" style="background:#42dcff"></i>Download</span>
- <span><i class="dot" style="background:#ffbd59"></i>Upload</span>
+ <span><i class="dot" style="background:#42dcff"></i>Загрузка</span>
+ <span><i class="dot" style="background:#ffbd59"></i>Отдача</span>
 </div>
 <canvas id="chart" width="600" height="250"></canvas>
-<small>Последние 20 проверок · Mbps</small>
+<small>Последние 20 проверок · Мбит/с</small>
 </div>
 
 <div class="card">
@@ -131,8 +162,8 @@ canvas{width:100%;height:220px;display:block}
 <div class="tip">🌐 Сравни результаты в разное время суток.</div>
 </div>
 
-<div class="footer">WIFI BOOST PRO 6.0 · PREMIUM DESIGN</div>
-<small>*Latency — примерное время HTTP-запроса, не настоящий ICMP ping. Приложение не измеряет мощность радиосигнала и не увеличивает её физически.</small>
+<div class="footer">WIFI BOOST PRO 7.0 · ПРЕМИУМ-ДИЗАЙН</div>
+<small>*Задержка — примерное время HTTP-запроса, не настоящий ICMP ping. Приложение не измеряет мощность радиосигнала и не увеличивает её физически.</small>
 </main>
 
 <script>
@@ -161,15 +192,17 @@ function save(){
 function renderHistory(){
  const box=$("history");
  box.replaceChildren();
+
  if(!historyData.length){
   box.textContent="Проверок пока нет";
   return;
  }
+
  historyData.forEach(x=>{
   const item=document.createElement("div");
   item.className="history-item";
   item.textContent=
-   `${x.date} | Download: ${x.down} Mbps | Upload: ${x.up} Mbps | Latency: ${x.ping} ms`;
+   `${x.date} | Загрузка: ${x.down} Мбит/с | Отдача: ${x.up} Мбит/с | Задержка: ${x.ping} мс`;
   box.appendChild(item);
  });
 }
@@ -179,6 +212,7 @@ function drawChart(){
  const w=c.width,h=c.height;
  ctx.clearRect(0,0,w,h);
  const data=historyData.slice(0,20).reverse();
+
  ctx.strokeStyle="#24415d";
  ctx.fillStyle="#a5bfd4";
  ctx.font="12px Arial";
@@ -190,26 +224,33 @@ function drawChart(){
   ctx.lineTo(w-10,y);
   ctx.stroke();
  }
+
  if(!data.length){
   ctx.fillText("Запусти проверку для построения графика",65,125);
   return;
  }
+
  const max=Math.max(10,...data.map(x=>Math.max(x.down,x.up)))*1.15;
+
  for(let i=0;i<5;i++){
   let y=15+i*(h-45)/4;
   ctx.fillText((max*(4-i)/4).toFixed(0),5,y+4);
  }
+
  function line(key,color){
   ctx.strokeStyle=color;
   ctx.lineWidth=3;
   ctx.beginPath();
+
   data.forEach((d,i)=>{
    const x=data.length===1?w/2:45+i*(w-65)/(data.length-1);
    const y=h-30-(d[key]/max)*(h-45);
    if(i===0)ctx.moveTo(x,y);
    else ctx.lineTo(x,y);
   });
+
   ctx.stroke();
+
   data.forEach((d,i)=>{
    const x=data.length===1?w/2:45+i*(w-65)/(data.length-1);
    const y=h-30-(d[key]/max)*(h-45);
@@ -219,6 +260,7 @@ function drawChart(){
    ctx.fill();
   });
  }
+
  line("down","#42dcff");
  line("up","#ffbd59");
 }
@@ -242,11 +284,12 @@ function diagnose(down,up,ping){
   `conic-gradient(#35dfff ${score*3.6}deg,#18324c ${score*3.6}deg)`;
 
  const notes=[];
- if(down<5)notes.push("Download низкий. Проверь загруженность сети и качество соединения с роутером.");
- else if(down<25)notes.push("Download умеренный. Большие загрузки могут занимать больше времени.");
 
- if(up<1)notes.push("Upload низкий. Отправка файлов может быть медленной.");
- else if(up<5)notes.push("Upload умеренный. Отправка больших файлов может занимать больше времени.");
+ if(down<5)notes.push("Скорость загрузки низкая. Проверь загруженность сети и соединение с роутером.");
+ else if(down<25)notes.push("Скорость загрузки умеренная. Большие загрузки могут занимать больше времени.");
+
+ if(up<1)notes.push("Скорость отдачи низкая. Отправка файлов может быть медленной.");
+ else if(up<5)notes.push("Скорость отдачи умеренная. Отправка больших файлов может занимать больше времени.");
 
  if(ping>180)notes.push("Задержка высокая. Попробуй проверить соединение позже.");
  else if(ping>80)notes.push("Задержка повышена. Возможна загруженность сети или удалённость сервера.");
@@ -255,6 +298,7 @@ function diagnose(down,up,ping){
 
  const box=$("diagnosis");
  box.replaceChildren();
+
  notes.forEach(note=>{
   const div=document.createElement("div");
   div.className="tip";
@@ -265,38 +309,139 @@ function diagnose(down,up,ping){
 
 async function measureLatency(){
  let total=0;
+
  for(let i=0;i<3;i++){
   const start=performance.now();
   const r=await fetch(
-   "https://speed.cloudflare.com/__down?bytes=0&t="+Math.random(),
+   "https://speed.cloudflare.com/__down?bytes=0&t="+Date.now()+"_"+i,
    {cache:"no-store"}
   );
-  if(!r.ok)throw Error("Latency error");
+
+  if(!r.ok)throw Error("Ошибка измерения задержки");
+  await r.arrayBuffer();
   total+=performance.now()-start;
  }
+
  return Math.round(total/3);
 }
 
 async function downloadTest(){
  const start=performance.now();
+
  const response=await fetch(
-  "https://speed.cloudflare.com/__down?bytes=5000000&t="+Math.random(),
+  "https://speed.cloudflare.com/__down?bytes=5000000&t="+Date.now(),
   {cache:"no-store"}
  );
- if(!response.ok)throw Error("Download error");
+
+ if(!response.ok)throw Error("Ошибка загрузки");
+
  const data=await response.arrayBuffer();
+
  return data.byteLength*8/((performance.now()-start)/1000)/1000000;
 }
 
 async function uploadTest(){
  const data=new Uint8Array(1000000);
- crypto.getRandomValues(data);
+
+ // Заполняем данные частями, чтобы не превышать
+ // ограничение Web Crypto в 65536 байт за вызов.
+ for(let i=0;i<data.length;i+=65536){
+  crypto.getRandomValues(data.subarray(i,Math.min(i+65536,data.length)));
+ }
+
  const start=performance.now();
+
  const response=await fetch("https://speed.cloudflare.com/__up",{
-  method:"POST",body:data,cache:"no-store"
+  method:"POST",
+  body:data,
+  cache:"no-store"
  });
- if(!response.ok)throw Error("Upload error");
+
+ if(!response.ok)throw Error("Ошибка отправки");
+
  return data.byteLength*8/((performance.now()-start)/1000)/1000000;
+}
+
+async function checkStability(){
+ const endpoint="https://speed.cloudflare.com/__down?bytes=0";
+ const results=[];
+ let success=0;
+ let failed=0;
+
+ $("stableAvg").textContent="...";
+ $("stableJitter").textContent="...";
+ $("stableSuccess").textContent="...";
+
+ $("stableServer").textContent="Проверяем доступность тестового сервера...";
+ $("stableFailed").textContent="Выполняем запросы...";
+ $("stableInfo").textContent="Подожди завершения проверки.";
+
+ for(let i=0;i<8;i++){
+  const start=performance.now();
+
+  try{
+   const response=await fetch(
+    endpoint+"&t="+Date.now()+"_"+i,
+    {cache:"no-store"}
+   );
+
+   if(!response.ok)throw Error("Ошибка сервера");
+
+   await response.arrayBuffer();
+
+   results.push(performance.now()-start);
+   success++;
+  }catch(e){
+   failed++;
+  }
+ }
+
+ let average=null;
+ let jitter=null;
+
+ if(results.length){
+  average=results.reduce((a,b)=>a+b,0)/results.length;
+ }
+
+ if(results.length>1){
+  let differences=0;
+
+  for(let i=1;i<results.length;i++){
+   differences+=Math.abs(results[i]-results[i-1]);
+  }
+
+  jitter=differences/(results.length-1);
+ }
+
+ $("stableAvg").textContent=
+  average===null?"—":Math.round(average);
+
+ $("stableJitter").textContent=
+  jitter===null?"—":Math.round(jitter);
+
+ $("stableSuccess").textContent=success;
+
+ $("stableServer").textContent=
+  success>0
+   ?"🟢 Тестовый сервер доступен"
+   :"🔴 Тестовый сервер недоступен";
+
+ $("stableFailed").textContent=
+  "Неудачные запросы: "+failed+" из 8";
+
+ if(success===0){
+  $("stableInfo").textContent=
+   "Не удалось получить ответы. Проверь подключение и повтори проверку.";
+ }else if(success<8){
+  $("stableInfo").textContent=
+   "Некоторые запросы не завершились успешно. Это может указывать на временные проблемы связи или сервера.";
+ }else if(jitter!==null && jitter>40){
+  $("stableInfo").textContent=
+   "Время HTTP-ответов заметно менялось. Попробуй повторить тест позже.";
+ }else{
+  $("stableInfo").textContent=
+   "Все запросы завершились успешно. По этому тесту сервер отвечал на запросы.";
+ }
 }
 
 function updateNetwork(){
@@ -304,27 +449,32 @@ function updateNetwork(){
   "🟢 Подключение к сети есть":
   "🔴 Нет подключения к сети";
 }
+
 window.addEventListener("online",updateNetwork);
 window.addEventListener("offline",updateNetwork);
 
 $("test").addEventListener("click",async()=>{
  const btn=$("test");
+
  btn.disabled=true;
  btn.classList.add("pulse");
  btn.textContent="⏳ ИДЁТ ПРОВЕРКА...";
- $("status").textContent="Измеряем Download...";
+
+ $("status").textContent="Измеряем скорость загрузки...";
 
  try{
-  if(!navigator.onLine)throw Error("Offline");
+  if(!navigator.onLine)throw Error("Нет подключения");
 
   const down=await downloadTest();
   $("down").textContent=down.toFixed(2);
 
-  $("status").textContent="Измеряем Upload...";
+  $("status").textContent="Измеряем скорость отдачи...";
+
   const up=await uploadTest();
   $("up").textContent=up.toFixed(2);
 
-  $("status").textContent="Измеряем Latency...";
+  $("status").textContent="Измеряем задержку...";
+
   const ping=await measureLatency();
   $("ping").textContent=ping;
 
@@ -336,10 +486,17 @@ $("test").addEventListener("click",async()=>{
    up:Number(up.toFixed(2)),
    ping
   });
+
   historyData=historyData.slice(0,20);
   save();
   render();
+
+  $("status").textContent="Проверяем стабильность соединения...";
+
+  await checkStability();
+
   $("status").textContent="✅ Проверка успешно завершена!";
+
  }catch(e){
   $("status").textContent=
    "Не удалось выполнить тест. Проверь интернет и попробуй снова.";
@@ -353,6 +510,7 @@ $("test").addEventListener("click",async()=>{
 
 $("clear").addEventListener("click",()=>{
  if(!confirm("Удалить всю историю проверок?"))return;
+
  historyData=[];
  save();
  render();
@@ -362,6 +520,7 @@ function render(){
  renderHistory();
  drawChart();
 }
+
 updateNetwork();
 render();
 </script>
