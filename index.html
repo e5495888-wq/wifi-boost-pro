@@ -121,7 +121,7 @@ body.blue{--bg:#071b35;--card:#12365b;--card2:#194571}
 <main>
 <section class="page active" id="home">
 <div class="card">
-<b>Состояние сети</b>
+<b id="networkTitle">Состояние сети</b>
 <p class="hint" id="netStatus">Проверка подключения...</p>
 </div>
 <div class="metrics">
@@ -132,12 +132,12 @@ body.blue{--bg:#071b35;--card:#12365b;--card2:#194571}
 <button class="primary" id="start">🚀 ЗАПУСТИТЬ ПРОВЕРКУ</button>
 <div id="message">Нажми кнопку, чтобы проверить интернет.</div>
 <div class="card">
-<div class="section-title">Умная диагностика</div>
+<div class="section-title" id="smartTitle">Умная диагностика</div>
 <div class="score" id="score">— /100</div>
 <p class="hint" id="diagnosisText">Запусти проверку.</p>
 </div>
 <div class="card">
-<div class="section-title">График скорости</div>
+<div class="section-title" id="graphTitle">График скорости</div>
 <canvas id="chart" width="600" height="180"></canvas>
 </div>
 </section>
@@ -264,7 +264,9 @@ tips:"Советы",settings:"Настройки",
 language:"Язык приложения",appearance:"Оформление",
 clear:"Очистить историю",reset:"Сбросить настройки"
 },
-en:{
+en:{network:"Network status",
+smart:"Smart diagnosis",
+graph:"Speed graph",},
 start:"🚀 START TEST",checking:"TESTING...",
 done:"Test completed.",online:"● Online",
 offline:"● Offline",noHistory:"No tests yet.",
@@ -280,7 +282,9 @@ tips:"Tips",settings:"Settings",
 language:"App language",appearance:"Appearance",
 clear:"Clear history",reset:"Reset settings"
 },
-kk:{
+kk:{network:"Желі күйі",
+smart:"Ақылды диагностика",
+graph:"Жылдамдық графигі",},
 start:"🚀 ТЕКСЕРУДІ БАСТАУ",checking:"ТЕКСЕРІЛУДЕ...",
 done:"Тексеру аяқталды.",online:"● Желіде",
 offline:"● Желі жоқ",noHistory:"Әзірге тексеру жоқ.",
@@ -295,7 +299,9 @@ tips:"Кеңестер",settings:"Баптау",
 language:"Қолданба тілі",appearance:"Безендіру",
 clear:"Тазалау",reset:"Қалпына келтіру"
 },
-tr:{
+tr:{network:"Ağ durumu",
+smart:"Akıllı tanılama",
+graph:"Hız grafiği"},
 start:"🚀 TESTİ BAŞLAT",checking:"TEST EDİLİYOR...",
 done:"Test tamamlandı.",online:"● Çevrimiçi",
 offline:"● Bağlantı yok",noHistory:"Henüz test yok.",
@@ -311,7 +317,9 @@ tips:"Öneriler",settings:"Ayarlar",
 language:"Uygulama dili",appearance:"Görünüm",
 clear:"Geçmişi temizle",reset:"Ayarları sıfırla"
 },
-es:{
+es:{network:"Estado de la red",
+smart:"Diagnóstico inteligente",
+graph:"Gráfico de velocidad"},
 start:"🚀 INICIAR PRUEBA",checking:"PROBANDO...",
 done:"Prueba terminada.",online:"● En línea",
 offline:"● Sin conexión",noHistory:"Aún no hay pruebas.",
@@ -327,7 +335,9 @@ tips:"Consejos",settings:"Ajustes",
 language:"Idioma",appearance:"Apariencia",
 clear:"Borrar historial",reset:"Restablecer"
 },
-ar:{
+ar:{network:"حالة الشبكة",
+smart:"التشخيص الذكي",
+graph:"مخطط السرعة"},
 start:"🚀 ابدأ الاختبار",checking:"جار الاختبار...",
 done:"اكتمل الاختبار.",online:"● متصل",
 offline:"● غير متصل",noHistory:"لا توجد اختبارات بعد.",
@@ -360,7 +370,9 @@ function applyLanguage(){
   $("start").textContent=t("start");
   $("clearHistory").textContent=t("clear");
   $("reset").textContent=t("reset");
-  $("language").value=lang;
+  $("networkTitle").textContent=t("network");
+$("smartTitle").textContent=t("smart");
+$("graphTitle").textContent=t("graph");
   $("netStatus").textContent=navigator.onLine?t("online"):t("offline");
 }
 
