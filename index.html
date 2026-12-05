@@ -9,21 +9,23 @@
 <link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:22px;background:#080d1b;color:white;font-family:Arial,sans-serif}
+body{margin:0;padding:20px;background:#080d1b;color:white;font-family:Arial,sans-serif}
 .app{max-width:480px;margin:auto}
-h1{text-align:center;color:#42e6a4;font-size:29px}
-.sub{text-align:center;color:#9aa9c3;margin-bottom:25px}
-.card{background:#131e32;border:1px solid #263752;border-radius:18px;padding:20px;margin:15px 0}
-.status{text-align:center;color:#42e6a4;font-size:18px}
-.speed{text-align:center;font-size:43px;font-weight:bold;color:#42e6a4;margin:15px 0}
+h1{text-align:center;color:#42e6a4}
+.sub{text-align:center;color:#9aa9c3;margin-bottom:22px}
+.card{background:#131e32;border:1px solid #263752;border-radius:18px;padding:18px;margin:14px 0}
+.status{text-align:center;color:#42e6a4}
+.speed{text-align:center;font-size:42px;font-weight:bold;color:#42e6a4;margin:14px}
 .unit{text-align:center;color:#aab8ce}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.metric{text-align:center;background:#1b2940;border-radius:13px;padding:16px 8px}
-.metric strong{display:block;font-size:25px;color:#55c8ff;margin:8px}
-button{width:100%;border:0;border-radius:14px;padding:17px;background:#24d99a;color:#061b19;font-weight:bold;font-size:17px;margin-top:15px}
+.metric{text-align:center;background:#1b2940;border-radius:13px;padding:15px 5px}
+.metric strong{display:block;font-size:24px;color:#55c8ff;margin:8px}
+button{width:100%;border:0;border-radius:13px;padding:16px;background:#24d99a;color:#061b19;font-weight:bold;font-size:16px;margin-top:14px}
 button:disabled{opacity:.5}
+.clear{background:#34445e;color:white}
+.history-item{background:#1b2940;border-radius:12px;padding:13px;margin-top:10px;font-size:14px;line-height:1.7}
 .note{font-size:12px;color:#91a0b8;line-height:1.5}
-#message{text-align:center;color:#ffd477;margin-top:14px;min-height:20px}
+#message{text-align:center;color:#ffd477;margin-top:12px;min-height:20px}
 </style>
 </head>
 <body>
@@ -34,113 +36,160 @@ button:disabled{opacity:.5}
 <div class="card">
 <div class="status" id="status">Проверка не запущена</div>
 <div class="speed" id="download">--</div>
-<div class="unit">Мбит/с · Загрузка</div>
+<div class="unit">Мбит/с · Download</div>
 </div>
 
 <div class="grid">
-<div class="metric">
-Загрузка Upload
-<strong id="upload">--</strong>
-<small>Мбит/с</small>
-</div>
-<div class="metric">
-Задержка Latency
-<strong id="ping">--</strong>
-<small>мс</small>
-</div>
+<div class="metric">Upload<strong id="upload">--</strong><small>Мбит/с</small></div>
+<div class="metric">Latency<strong id="ping">--</strong><small>мс</small></div>
 </div>
 
 <button id="start">НАЧАТЬ ТЕСТ</button>
 <div id="message"></div>
 
 <div class="card">
-<strong>📊 Результаты проверки</strong>
-<p id="result">Нажми кнопку, чтобы проверить соединение.</p>
+<strong>📊 Последний результат</strong>
+<p id="result">Запусти проверку интернета.</p>
+</div>
+
+<div class="card">
+<strong>🕒 История проверок</strong>
+<div id="history"></div>
+<button class="clear" id="clear">ОЧИСТИТЬ ИСТОРИЮ</button>
 </div>
 
 <div class="card">
 <strong>💡 Совет</strong>
-<p class="note">Для более точного результата подойди ближе к роутеру и останови другие загрузки. Тест использует интернет-трафик. Показатели зависят от сервера и сети.</p>
+<p class="note">Для точного сравнения проводи тесты в похожих условиях. Измерения приблизительные и расходуют интернет-трафик.</p>
 </div>
 </div>
 
 <script>
-const $ = id => document.getElementById(id);
-const endpoint = "https://speed.cloudflare.com";
-const button = $("start");
+const $=id=>document.getElementById(id);
+const endpoint="https://speed.cloudflare.com";
+const button=$("start");
+const STORAGE_KEY="wifiBoostHistory";
 
-function setStatus(text){$("status").textContent=text;}
+function getHistory(){
+ try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}
+ catch(e){return []}
+}
+
+function saveHistory(items){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(items));
+}
+
+function showHistory(){
+ const items=getHistory();
+ const box=$("history");
+ if(!items.length){
+  box.innerHTML='<p class="note">Пока проверок нет. Запусти первый тест!</p>';
+  return;
+ }
+ box.replaceChildren();
+ items.forEach(item=>{
+  const div=document.createElement("div");
+  div.className="history-item";
+  const date=document.createElement("strong");
+  date.textContent=item.date;
+  const details=document.createElement("div");
+  details.textContent="Download: "+item.down+" Мбит/с";
+  const up=document.createElement("div");
+  up.textContent="Upload: "+item.up+" Мбит/с";
+  const ping=document.createElement("div");
+  ping.textContent="Latency: "+item.ping+" мс";
+  div.append(date,details,up,ping);
+  box.append(div);
+ });
+}
 
 async function measureLatency(){
-  const times=[];
-  for(let i=0;i<3;i++){
-    const start=performance.now();
-    const response=await fetch(endpoint+"/__down?bytes=0&cache="+Math.random(),{cache:"no-store"});
-    if(!response.ok) throw Error("Сервер не ответил");
-    await response.arrayBuffer();
-    times.push(performance.now()-start);
-  }
-  return Math.round(times.reduce((a,b)=>a+b,0)/times.length);
+ const times=[];
+ for(let i=0;i<3;i++){
+  const start=performance.now();
+  const response=await fetch(endpoint+"/__down?bytes=0&cache="+Math.random(),{cache:"no-store"});
+  if(!response.ok)throw Error("Сервер не ответил");
+  await response.arrayBuffer();
+  times.push(performance.now()-start);
+ }
+ return Math.round(times.reduce((a,b)=>a+b,0)/times.length);
 }
 
 async function measureDownload(){
-  const bytes=5000000;
-  const start=performance.now();
-  const response=await fetch(endpoint+"/__down?bytes="+bytes+"&cache="+Math.random(),{cache:"no-store"});
-  if(!response.ok) throw Error("Ошибка загрузки");
-  const data=await response.arrayBuffer();
-  const seconds=(performance.now()-start)/1000;
-  return data.byteLength*8/seconds/1000000;
+ const bytes=5000000;
+ const start=performance.now();
+ const response=await fetch(endpoint+"/__down?bytes="+bytes+"&cache="+Math.random(),{cache:"no-store"});
+ if(!response.ok)throw Error("Ошибка загрузки");
+ const data=await response.arrayBuffer();
+ return data.byteLength*8/((performance.now()-start)/1000)/1000000;
 }
 
 async function measureUpload(){
-  const bytes=1000000;
-  const data=new Uint8Array(bytes);
-  crypto.getRandomValues(data.subarray(0,Math.min(bytes,65536)));
-  for(let i=65536;i<bytes;i++) data[i]=data[i%65536];
-  const start=performance.now();
-  const response=await fetch(endpoint+"/__up",{method:"POST",body:data});
-  if(!response.ok) throw Error("Ошибка отправки");
-  const seconds=(performance.now()-start)/1000;
-  return bytes*8/seconds/1000000;
+ const bytes=1000000;
+ const data=new Uint8Array(bytes);
+ for(let i=0;i<bytes;i++)data[i]=Math.floor(Math.random()*256);
+ const start=performance.now();
+ const response=await fetch(endpoint+"/__up",{method:"POST",body:data});
+ if(!response.ok)throw Error("Ошибка отправки");
+ return bytes*8/((performance.now()-start)/1000)/1000000;
 }
 
 button.addEventListener("click",async()=>{
-  button.disabled=true;
-  $("download").textContent="...";
-  $("upload").textContent="...";
-  $("ping").textContent="...";
-  $("message").textContent="Измеряем скорость...";
-  $("result").textContent="Проверка выполняется.";
-  try{
-    setStatus("Измеряем задержку...");
-    const latency=await measureLatency();
-    $("ping").textContent=latency;
+ button.disabled=true;
+ $("download").textContent="...";
+ $("upload").textContent="...";
+ $("ping").textContent="...";
+ $("message").textContent="Измеряем скорость...";
+ try{
+  $("status").textContent="Измеряем задержку...";
+  const ping=await measureLatency();
+  $("ping").textContent=ping;
 
-    setStatus("Измеряем загрузку...");
-    const down=await measureDownload();
-    $("download").textContent=down.toFixed(2);
+  $("status").textContent="Измеряем загрузку...";
+  const down=await measureDownload();
+  $("download").textContent=down.toFixed(2);
 
-    setStatus("Измеряем отправку...");
-    const up=await measureUpload();
-    $("upload").textContent=up.toFixed(2);
+  $("status").textContent="Измеряем отправку...";
+  const up=await measureUpload();
+  $("upload").textContent=up.toFixed(2);
 
-    setStatus("✓ Проверка завершена");
-    $("message").textContent="Тест успешно выполнен!";
-    $("result").textContent="Загрузка: "+down.toFixed(2)+" Мбит/с. Отправка: "+up.toFixed(2)+" Мбит/с. Задержка: "+latency+" мс.";
-  }catch(error){
-    setStatus("Не удалось завершить тест");
-    $("message").textContent="Проверь интернет и попробуй ещё раз.";
-    $("result").textContent="Ошибка измерения: "+error.message;
-    $("download").textContent="--";
-    $("upload").textContent="--";
-    $("ping").textContent="--";
-  }finally{
-    button.disabled=false;
-  }
+  const item={
+   date:new Date().toLocaleString("ru-RU"),
+   down:down.toFixed(2),
+   up:up.toFixed(2),
+   ping:ping
+  };
+  const items=getHistory();
+  items.unshift(item);
+  saveHistory(items.slice(0,20));
+  showHistory();
+
+  $("status").textContent="✓ Проверка завершена";
+  $("message").textContent="Результат сохранён в истории!";
+  $("result").textContent="Download: "+item.down+" Мбит/с · Upload: "+item.up+" Мбит/с · Latency: "+ping+" мс";
+ }catch(error){
+  $("status").textContent="Ошибка проверки";
+  $("message").textContent="Проверь соединение и попробуй снова.";
+  $("result").textContent=error.message;
+  $("download").textContent="--";
+  $("upload").textContent="--";
+  $("ping").textContent="--";
+ }finally{
+  button.disabled=false;
+ }
 });
+
+$("clear").addEventListener("click",()=>{
+ if(confirm("Удалить всю историю проверок?")){
+  saveHistory([]);
+  showHistory();
+ }
+});
+
+showHistory();
+
 if("serviceWorker" in navigator){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 }
 </script>
 </body>
