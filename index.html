@@ -3,372 +3,496 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050b18">
-<title>WiFi BOOST PRO 9.0</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020d25">
+<title>WiFi BOOST PRO 10.1</title>
 <style>
-*{box-sizing:border-box}
 :root{
- --bg:#050b18;--card1:#10233b;--card2:#09172a;
- --border:#1d4568;--text:#eaf7ff;--muted:#8daac5;
- --cyan:#42dcff;--panel:#071629;--inner:#0b1b30;
- --tip:#081a2e;--line:#24415d;
+ --bg:#020d25;--card:#031b3b;--card2:#02142e;
+ --blue:#008cff;--cyan:#00dfff;--text:#e5efff;
+ --muted:#8bbafa;--green:#00e9ad;--orange:#ffad42;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:16px 12px 115px;min-height:100vh;
+ color:var(--text);font-family:Arial,sans-serif;
+ background:radial-gradient(ellipse at 50% 0%,#092e5a 0%,#020d25 65%);
 }
 body.light{
- --bg:#eaf3fb;--card1:#fff;--card2:#e7f1fb;
- --border:#b8d3e9;--text:#10243a;--muted:#526e88;
- --cyan:#008bb8;--panel:#edf5fc;--inner:#fff;
- --tip:#f0f7fd;--line:#c5d9e9;
+ --bg:#eaf4ff;--card:#fff;--card2:#f3f8ff;
+ --text:#102b50;--muted:#52759e;
+ background:#eaf4ff;
 }
-body{
- margin:0;padding:18px 15px 105px;color:var(--text);
- font-family:Arial,sans-serif;
- background:radial-gradient(ellipse at top,#102c50,var(--bg) 65%);
- min-height:100vh;
- transition:background .3s,color .3s;
+header{
+ display:flex;align-items:center;gap:15px;
+ margin:8px 8px 24px;min-height:105px;
 }
-body.light{background:radial-gradient(ellipse at top,#d4edff,#edf4fa 65%)}
-main{max-width:680px;margin:auto}
-h1{text-align:center;color:var(--cyan);letter-spacing:2px;font-size:25px}
-.sub{text-align:center;color:var(--muted);margin-bottom:22px;font-size:12px}
-.card{
- background:linear-gradient(145deg,var(--card1),var(--card2));
- border:1px solid var(--border);border-radius:20px;
- padding:18px;margin:15px 0;box-shadow:0 8px 25px #0003;
+.wifi-logo{
+ width:125px;flex-shrink:0;color:var(--cyan);
+ filter:drop-shadow(0 0 12px #00cfff);
 }
-h3{color:var(--cyan);margin-top:0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.stat{
- background:var(--panel);border:1px solid var(--border);
- padding:13px 4px;border-radius:14px;
+.brand{flex:1;min-width:0}
+.brand h1{
+ font-size:clamp(22px,6vw,38px);line-height:1.1;
+ margin:0;color:#a5eaff;white-space:nowrap;
 }
-.value{font-size:21px;font-weight:bold;color:var(--cyan);margin:9px 0}
-small{color:var(--muted)}
-button,select{
- border:0;border-radius:13px;padding:14px;
- font-size:14px;font-weight:bold;cursor:pointer;
+.brand h1 span{
+ display:inline-block;border:3px solid var(--cyan);
+ border-radius:12px;padding:4px 9px;color:var(--cyan);
 }
-.primary{
- width:100%;color:#031321;
- background:linear-gradient(100deg,#29d5ff,#66f5e1);
- box-shadow:0 0 17px #27cfff66;
-}
-.primary:active{transform:scale(.98)}
-.primary:disabled{opacity:.65;cursor:wait}
-.secondary{background:#1b3b59;color:white}
-#status{text-align:center;color:var(--cyan);margin:14px 0}
-.pulse{animation:pulse 1.2s infinite}
-@keyframes pulse{
- 0%,100%{box-shadow:0 0 8px #25d5ff55}
- 50%{box-shadow:0 0 25px #25d5ffbb}
-}
-.gauge-wrap{display:flex;justify-content:center;padding:12px}
-.gauge{
- width:170px;height:170px;border-radius:50%;
- display:grid;place-items:center;
- background:conic-gradient(#35dfff 0deg,#18324c 0deg);
-}
-.gauge-inner{
- width:140px;height:140px;border-radius:50%;
- background:var(--inner);display:flex;
- flex-direction:column;align-items:center;justify-content:center;
-}
-#score{font-size:35px;font-weight:bold;color:var(--cyan)}
-#quality{text-align:center;font-size:19px;font-weight:bold;color:var(--text)}
-.tip{
- background:var(--tip);border:1px solid var(--border);
- padding:12px;border-radius:12px;margin:9px 0;line-height:1.5;
-}
-canvas{width:100%;height:220px;display:block}
-.legend{display:flex;gap:18px;justify-content:center;font-size:13px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-.history-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6}
-.footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
+.brand p{font-size:clamp(12px,3.5vw,18px);color:var(--muted);margin:12px 0 0}
 .page{display:none}
-.page.active{display:block;animation:appear .22s ease}
-@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-.bottom-nav{
- position:fixed;bottom:0;left:0;right:0;z-index:10;
- background:rgba(5,16,31,.96);
- border-top:1px solid #1d4568;
+.page.active{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:.5}to{opacity:1}}
+.card{
+ background:linear-gradient(145deg,var(--card),var(--card2));
+ border:1.5px solid #008ce8;border-radius:27px;
+ padding:19px;margin-bottom:18px;
+ box-shadow:0 0 17px #008cff55,inset 0 0 15px #006dcc19;
+}
+.network-card{border:2px solid #00bfff;box-shadow:0 0 22px #00aaff88}
+.heading{
+ display:flex;align-items:center;gap:13px;
+ font-size:clamp(20px,5.5vw,29px);font-weight:bold;
+ margin:4px 0 20px;
+}
+.heading .ico{
+ font-size:36px;color:var(--cyan);
+ text-shadow:0 0 13px #00cfff;
+}
+.status{
+ display:flex;align-items:center;gap:12px;
+ font-size:clamp(13px,3.8vw,19px);
+ color:var(--text);white-space:nowrap;
+}
+.status-dot{
+ width:13px;height:13px;border-radius:50%;
+ background:var(--green);box-shadow:0 0 14px var(--green);
+ flex-shrink:0;
+}
+.network-heading{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:8px;flex-wrap:wrap;margin-bottom:22px;
+}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.metric{
+ border:1.5px solid #007ed0;border-radius:24px;
+ min-width:0;text-align:center;padding:18px 5px 16px;
+ background:#00142d88;
+}
+.metric-top{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.metric-icon{font-size:34px;color:var(--cyan);font-weight:bold}
+.metric-name{font-size:clamp(12px,3.5vw,18px);color:var(--muted)}
+.metric strong{display:block;font-size:clamp(24px,6vw,35px);margin:15px 0 8px}
+.metric small{font-size:clamp(13px,3.5vw,18px);color:var(--muted)}
+.main-button{
+ width:100%;border:0;border-radius:26px;
+ background:linear-gradient(100deg,#00baff,#00dfe9);
+ color:#001d3c;font-weight:bold;font-size:clamp(17px,4.8vw,25px);
+ padding:21px 8px;margin-top:22px;
+ box-shadow:0 0 22px #00cfff88;cursor:pointer;
+}
+.main-button:disabled{opacity:.55}
+.progress{height:6px;background:#15395e;border-radius:20px;margin-top:13px;overflow:hidden}
+.progress div{height:100%;width:0;background:var(--cyan);transition:width .2s}
+.note{color:var(--muted);font-size:13px;line-height:1.5}
+.diagnosis{
+ display:grid;grid-template-columns: minmax(110px,36%) 1fr;
+ gap:14px;align-items:center;
+}
+.gauge{
+ width:min(100%,190px);aspect-ratio:1;border-radius:50%;
+ display:grid;place-items:center;position:relative;
+ background:conic-gradient(#00dfff 0deg,#087de9 0deg,#092849 0deg);
+ margin:auto;
+}
+.gauge:before{
+ content:"";position:absolute;inset:10px;border-radius:50%;
+ background:var(--card2);
+}
+.gauge-inner{position:relative;text-align:center;font-size:34px;font-weight:bold}
+.gauge-inner small{display:block;font-size:17px;color:var(--muted);font-weight:normal}
+.diagnosis-text{
+ border:1.5px solid #0069b5;border-radius:24px;
+ padding:17px;color:var(--muted);font-size:clamp(14px,3.8vw,18px);
+ line-height:1.5;min-height:135px;display:flex;flex-direction:column;justify-content:center;
+}
+.diagnosis-text strong{font-size:clamp(18px,4.5vw,24px);color:var(--text);margin-bottom:8px}
+.legend{display:flex;justify-content:flex-end;gap:16px;font-size:14px;color:var(--text);margin-bottom:8px}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:5px}
+canvas{width:100%;height:180px;display:block}
+.history-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.clear{
+ border:1px solid #007ed0;border-radius:15px;
+ color:var(--text);background:#031b3b;padding:12px 17px;font-size:15px;
+}
+.empty{text-align:center;color:var(--muted);padding:16px}
+.history-item{border-bottom:1px solid #17659b;padding:12px 3px;font-size:14px;line-height:1.7}
+.history-item:last-child{border:0}
+.tabbar{
+ position:fixed;z-index:20;bottom:0;left:0;right:0;
  display:grid;grid-template-columns:repeat(5,1fr);
- padding:8px 4px calc(8px + env(safe-area-inset-bottom));
- backdrop-filter:blur(14px);
+ background:#03162ff5;border:1.5px solid #008cff;
+ border-radius:34px 34px 0 0;
+ padding:9px 4px max(12px,env(safe-area-inset-bottom));
+ box-shadow:0 0 24px #008cff88;
 }
-body.light .bottom-nav{background:rgba(255,255,255,.96);border-color:#b8d3e9}
-.nav-btn{
- background:transparent;color:#8daac5;
- padding:7px 1px;border-radius:12px;
- display:flex;flex-direction:column;align-items:center;
- gap:4px;font-size:10px;min-width:0;
+.tab{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:5px;border:0;background:none;color:#9bcafa;
+ border-radius:28px;padding:10px 1px 8px;
+ font-size:clamp(10px,3vw,15px);cursor:pointer;min-width:0;
 }
-.nav-btn .nav-icon{font-size:21px}
-.nav-btn.active{color:var(--cyan);background:#173653}
-body.light .nav-btn.active{background:#d9effb}
-.setting-label{display:block;margin:14px 0 8px;color:var(--muted)}
-.setting-select{
- width:100%;background:var(--panel);color:var(--text);
- border:1px solid var(--border);padding:14px;
+.tab .tab-icon{font-size:clamp(26px,7vw,43px);line-height:1}
+.tab.active{
+ color:#00eaff;background:#004d8b88;
+ box-shadow:0 0 17px #00bfff88;
 }
-.setting-button{width:100%;margin-top:8px}
+.tab.active .tab-icon{filter:drop-shadow(0 0 7px #00dfff)}
+.setting-row{margin:17px 0}
+.setting-row label{display:block;color:var(--muted);margin-bottom:9px}
+select{
+ width:100%;padding:14px;border-radius:13px;
+ background:var(--card2);border:1px solid var(--blue);
+ color:var(--text);font-size:16px;
+}
+.advice{border:1px solid #087dc4;border-radius:17px;padding:15px;margin:12px 0;line-height:1.5}
+@media(max-width:390px){
+ body{padding-left:8px;padding-right:8px}
+ header{gap:8px;margin-left:3px;margin-right:3px}
+ .wifi-logo{width:88px}
+ .brand h1{font-size:21px}
+ .brand h1 span{padding:3px 5px}
+ .brand p{font-size:11px}
+ .card{padding:14px;border-radius:23px}
+ .network-heading{align-items:flex-start}
+ .network-heading .heading{margin-bottom:8px}
+ .metric{padding:13px 3px}
+ .metric-icon{font-size:27px}
+ .metric strong{font-size:22px}
+ .diagnosis{grid-template-columns:105px 1fr;gap:9px}
+ .gauge-inner{font-size:27px}
+ .gauge-inner small{font-size:13px}
+ .diagnosis-text{padding:12px;min-height:120px}
+ .tab{font-size:10px}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>⚡ WIFI BOOST PRO</h1>
-<div class="sub">ПРЕМИУМ-ВЕРСИЯ · 9.0</div>
 
-<!-- ГЛАВНАЯ -->
-<section class="page active" id="page-home">
-<div class="card">
-<h3 data-i="networkTitle">📡 Состояние сети</h3>
-<div id="network">Проверяем подключение...</div>
-<div class="stats">
- <div class="stat"><small data-i="download">Загрузка</small><div class="value" id="down">—</div><small>Мбит/с</small></div>
- <div class="stat"><small data-i="upload">Отдача</small><div class="value" id="up">—</div><small>Мбит/с</small></div>
- <div class="stat"><small data-i="latency">Задержка</small><div class="value" id="ping">—</div><small>мс*</small></div>
-</div>
-<p id="status">Готов к проверке</p>
-<button class="primary" id="test" data-i="startTest">🚀 ЗАПУСТИТЬ ПРОВЕРКУ</button>
-</div>
-<div class="card">
-<h3 data-i="scoreTitle">⭐ Общая оценка соединения</h3>
-<div class="gauge-wrap">
- <div class="gauge" id="gauge">
-  <div class="gauge-inner"><div id="score">—</div><small data-i="outOf">из 100</small></div>
+<header>
+ <svg class="wifi-logo" viewBox="0 0 120 100" fill="none" aria-label="Wi-Fi">
+  <path d="M8 28 Q60 -12 112 28" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+  <path d="M23 48 Q60 17 97 48" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+  <path d="M39 67 Q60 48 81 67" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="60" cy="86" r="9" fill="currentColor"/>
+ </svg>
+ <div class="brand">
+  <h1>WiFi BOOST PRO <span>10.1</span></h1>
+  <p id="subtitle">Премиум-версия · Максимум возможностей</p>
  </div>
-</div>
-<div id="quality">Ожидаем проверку</div>
-<div id="diagnosis" style="margin-top:14px">Запусти тест, чтобы получить оценку соединения.</div>
-</div>
-<div class="footer">WIFI BOOST PRO 9.0</div>
+</header>
+
+<main>
+<section class="page active" id="home">
+ <div class="card network-card">
+  <div class="network-heading">
+   <div class="heading"><span class="ico">▣</span>Состояние сети</div>
+   <div class="status"><i class="status-dot" id="statusDot"></i><span id="connection">Подключение к сети есть</span></div>
+  </div>
+
+  <div class="metrics">
+   <div class="metric">
+    <div class="metric-top"><span class="metric-icon">↓</span><span class="metric-name">Загрузка</span></div>
+    <strong id="download">—</strong><small>Мбит/с</small>
+   </div>
+   <div class="metric">
+    <div class="metric-top"><span class="metric-icon">↑</span><span class="metric-name">Отдача</span></div>
+    <strong id="upload">—</strong><small>Мбит/с</small>
+   </div>
+   <div class="metric">
+    <div class="metric-top"><span class="metric-icon">◷</span><span class="metric-name">Задержка</span></div>
+    <strong id="ping">—</strong><small>мс</small>
+   </div>
+  </div>
+
+  <button class="main-button" id="startTest">🚀 ЗАПУСТИТЬ ПРОВЕРКУ</button>
+  <div class="progress"><div id="progressBar"></div></div>
+  <p class="note" id="testStatus">Нажми кнопку, чтобы проверить соединение.</p>
+ </div>
+
+ <div class="card">
+  <div class="heading"><span class="ico">♧</span>Умная диагностика</div>
+  <div class="diagnosis">
+   <div class="gauge" id="gauge">
+    <div class="gauge-inner"><span id="score">—</span><small>из 100</small></div>
+   </div>
+   <div class="diagnosis-text">
+    <strong id="diagnosisTitle">Ожидаем проверку</strong>
+    <span id="diagnosisText">Запусти тест, чтобы получить оценку соединения.</span>
+   </div>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="history-head">
+   <div class="heading"><span class="ico">▥</span>График скорости</div>
+  </div>
+  <div class="legend">
+   <span><i style="background:#00cfff"></i>Загрузка</span>
+   <span><i style="background:#ffad42"></i>Отдача</span>
+  </div>
+  <canvas id="chart"></canvas>
+  <p class="note" style="text-align:center">Последние 20 проверок</p>
+ </div>
+
+ <div class="card">
+  <div class="history-head">
+   <div class="heading" style="margin:0"><span class="ico">◴</span>История проверок</div>
+   <button class="clear" id="clearHistory">Очистить</button>
+  </div>
+  <div id="history"><div class="empty">Проверок пока нет</div></div>
+ </div>
 </section>
 
-<!-- СЕТЬ -->
-<section class="page" id="page-network">
-<div class="card">
-<h3 data-i="stabilityTitle">📶 Анализ стабильности</h3>
-<div class="stats">
- <div class="stat"><small data-i="average">Средний ответ</small><div class="value" id="stableAvg">—</div><small>мс</small></div>
- <div class="stat"><small data-i="jitter">Джиттер</small><div class="value" id="stableJitter">—</div><small>мс</small></div>
- <div class="stat"><small data-i="successful">Успешно</small><div class="value" id="stableSuccess">—</div><small data-i="of20">из 20</small></div>
-</div>
-<div class="tip" id="stableServer">Доступность тестового сервера: ожидаем проверку.</div>
-<div class="tip" id="stableFailed">Неудачные запросы: —</div>
-<div class="tip" id="stableInfo">Проверка стабильности ещё не проводилась.</div>
-<small data-i="jitterNote">Джиттер рассчитывается по разнице между последовательными HTTP-ответами. Это приблизительная оценка, не сетевой джиттер.</small>
-</div>
-<div class="card">
-<h3 data-i="networkInfo">🌐 Информация о подключении</h3>
-<div id="networkDetails" class="tip">—</div>
-<button class="secondary setting-button" id="refreshNetwork" data-i="refresh">Обновить информацию</button>
-</div>
+<section class="page" id="analysis">
+ <div class="card">
+  <div class="heading"><span class="ico">▥</span>Анализ сети</div>
+  <div class="metric"><div class="metric-name">Загрузка</div><strong id="detailDownload">—</strong><small>Мбит/с</small></div><br>
+  <div class="metric"><div class="metric-name">Отдача</div><strong id="detailUpload">—</strong><small>Мбит/с</small></div><br>
+  <div class="metric"><div class="metric-name">Задержка</div><strong id="detailPing">—</strong><small>мс</small></div>
+  <button class="main-button" id="analysisTest">ПОВТОРИТЬ ПРОВЕРКУ</button>
+ </div>
 </section>
 
-<!-- СТАТИСТИКА -->
-<section class="page" id="page-stats">
-<div class="card">
-<h3 data-i="chartTitle">📊 График скорости</h3>
-<div class="legend">
- <span><i class="dot" style="background:#42dcff"></i><span data-i="download">Загрузка</span></span>
- <span><i class="dot" style="background:#ffbd59"></i><span data-i="upload">Отдача</span></span>
-</div>
-<canvas id="chart" width="600" height="250"></canvas>
-<small data-i="last20">Последние 20 проверок · Мбит/с</small>
-</div>
-<div class="card">
-<h3 data-i="historyTitle">🕘 История проверок</h3>
-<div id="history">Проверок пока нет</div>
-<button class="secondary" id="clear" style="margin-top:14px" data-i="clearHistory">Очистить историю</button>
-</div>
+<section class="page" id="stability">
+ <div class="card">
+  <div class="heading"><span class="ico">♢</span>Стабильность сети</div>
+  <p class="note">Проверка времени ответа нескольких последовательных HTTP-запросов.</p>
+  <div class="metric"><div class="metric-name">Среднее время ответа</div><strong id="avgLatency">—</strong><small>мс</small></div><br>
+  <div class="metric"><div class="metric-name">Разброс времени ответа</div><strong id="jitter">—</strong><small>мс</small></div><br>
+  <div class="metric"><div class="metric-name">Успешные / неудачные запросы</div><strong id="requests">—</strong></div>
+  <button class="main-button" id="stabilityTest">ПРОВЕРИТЬ СТАБИЛЬНОСТЬ</button>
+  <p class="note" id="stabilityStatus"></p>
+ </div>
 </section>
 
-<!-- ДИАГНОСТИКА -->
-<section class="page" id="page-diagnosis">
-<div class="card">
-<h3 data-i="diagnosisTitle">🧠 Умная диагностика</h3>
-<div id="diagnosisPage">Сначала запусти проверку на главной странице.</div>
-</div>
-<div class="card">
-<h3 data-i="tipsTitle">💡 Советы</h3>
-<div class="tip" data-i="tip1">📍 Попробуй подойти ближе к роутеру.</div>
-<div class="tip" data-i="tip2">📱 Проверь, не загружают ли другие устройства сеть.</div>
-<div class="tip" data-i="tip3">🔄 При нестабильном соединении можно перезапустить роутер.</div>
-<div class="tip" data-i="tip4">🌐 Сравни результаты в разное время суток.</div>
-</div>
+<section class="page" id="tips">
+ <div class="card">
+  <div class="heading"><span class="ico">☼</span>Советы по Wi-Fi</div>
+  <div class="advice">📶 <b>Расположение роутера</b><br>Поставь роутер на открытое место, по возможности ближе к центру помещения.</div>
+  <div class="advice">🚪 <b>Препятствия</b><br>Толстые стены и металлические предметы могут ослаблять сигнал.</div>
+  <div class="advice">📱 <b>Другие устройства</b><br>Проверь, медленно ли работает интернет на других устройствах.</div>
+  <div class="advice">🔄 <b>Перезапуск роутера</b><br>При проблемах с соединением можно перезапустить роутер.</div>
+  <div class="advice">🌐 <b>Диапазоны Wi-Fi</b><br>2,4 ГГц обычно лучше проходит через стены, а 5 ГГц может быть быстрее на небольшом расстоянии.</div>
+ </div>
 </section>
 
-<!-- НАСТРОЙКИ -->
-<section class="page" id="page-settings">
-<div class="card">
-<h3 data-i="settingsTitle">⚙️ Настройки приложения</h3>
-<label class="setting-label" for="language" data-i="languageLabel">🌍 Язык приложения</label>
-<select class="setting-select" id="language">
-<option value="ru">🇷🇺 Русский</option>
-<option value="en">🇬🇧 English</option>
-<option value="kk">🇰🇿 Қазақша</option>
-<option value="ar">🇸🇦 العربية</option>
-<option value="tr">🇹🇷 Türkçe</option>
-<option value="es">🇪🇸 Español</option>
-</select>
-<label class="setting-label" for="theme" data-i="themeLabel">🎨 Тема приложения</label>
-<select class="setting-select" id="theme">
-<option value="dark">🌙 Тёмная</option>
-<option value="light">☀️ Светлая</option>
-</select>
-<div class="tip" data-i="settingsNote">Выбранные настройки сохраняются на этом устройстве.</div>
-</div>
-<div class="card">
-<h3 data-i="aboutTitle">ℹ️ О приложении</h3>
-<div class="tip">WiFi BOOST PRO 9.0</div>
-<div class="tip" data-i="aboutText">Приложение оценивает скорость, задержку и стабильность интернет-соединения. Оно не увеличивает физическую мощность Wi-Fi.</div>
-</div>
+<section class="page" id="settings">
+ <div class="card">
+  <div class="heading"><span class="ico">⚙</span>Настройки</div>
+  <div class="setting-row">
+   <label for="language">Язык интерфейса</label>
+   <select id="language">
+    <option value="ru">Русский</option>
+    <option value="en">English</option>
+    <option value="kk">Қазақша</option>
+    <option value="ar">العربية</option>
+    <option value="tr">Türkçe</option>
+    <option value="es">Español</option>
+   </select>
+  </div>
+  <div class="setting-row">
+   <label for="theme">Тема оформления</label>
+   <select id="theme">
+    <option value="dark">Тёмная неоновая</option>
+    <option value="light">Светлая</option>
+   </select>
+  </div>
+  <div class="advice"><b>WiFi BOOST PRO 10.1</b><br><span class="note">Тест скорости · Анализ · История · Диагностика</span></div>
+  <p class="note">Приложение измеряет интернет-соединение и не увеличивает физическую мощность Wi-Fi.</p>
+ </div>
 </section>
 </main>
 
-<!-- НИЖНЯЯ НАВИГАЦИЯ -->
-<nav class="bottom-nav">
-<button class="nav-btn active" data-page="home"><span class="nav-icon">🏠</span><span data-i="tabHome">Главная</span></button>
-<button class="nav-btn" data-page="network"><span class="nav-icon">📶</span><span data-i="tabNetwork">Сеть</span></button>
-<button class="nav-btn" data-page="stats"><span class="nav-icon">📊</span><span data-i="tabStats">Статистика</span></button>
-<button class="nav-btn" data-page="diagnosis"><span class="nav-icon">🧠</span><span data-i="tabDiagnosis">Диагноз</span></button>
-<button class="nav-btn" data-page="settings"><span class="nav-icon">⚙️</span><span data-i="tabSettings">Настройки</span></button>
+<nav class="tabbar">
+ <button class="tab active" data-page="home"><span class="tab-icon">⌂</span>Главная</button>
+ <button class="tab" data-page="analysis"><span class="tab-icon">▥</span>Анализ</button>
+ <button class="tab" data-page="stability"><span class="tab-icon">♢</span>Стабильность</button>
+ <button class="tab" data-page="tips"><span class="tab-icon">☼</span>Советы</button>
+ <button class="tab" data-page="settings"><span class="tab-icon">⚙</span>Настройки</button>
 </nav>
 
 <script>
 "use strict";
-
+const $=id=>document.getElementById(id);
 const KEY="wifiBoostHistory";
-const DOWN_URL="https://speed.cloudflare.com/__down?bytes=";
-const UP_URL="https://speed.cloudflare.com/__up";
-
 let historyData=[];
-let busy=false;
-let currentDiagnosis="";
-let currentLanguage=localStorage.getItem("wifiBoostLanguage")||"ru";
-let currentTheme=localStorage.getItem("wifiBoostTheme")||"dark";
+let running=false;
 
-const translations={
-ru:{
- networkTitle:"📡 Состояние сети",download:"Загрузка",upload:"Отдача",latency:"Задержка",
- startTest:"🚀 ЗАПУСТИТЬ ПРОВЕРКУ",scoreTitle:"⭐ Общая оценка соединения",outOf:"из 100",
- stabilityTitle:"📶 Анализ стабильности",average:"Средний ответ",jitter:"Джиттер",
- successful:"Успешно",of20:"из 20",jitterNote:"Джиттер рассчитывается по разнице между последовательными HTTP-ответами. Это приблизительная оценка, не сетевой джиттер.",
- networkInfo:"🌐 Информация о подключении",refresh:"Обновить информацию",
- chartTitle:"📊 График скорости",last20:"Последние 20 проверок · Мбит/с",
- historyTitle:"🕘 История проверок",clearHistory:"Очистить историю",
- diagnosisTitle:"🧠 Умная диагностика",tipsTitle:"💡 Советы",
- tip1:"📍 Попробуй подойти ближе к роутеру.",tip2:"📱 Проверь, не загружают ли другие устройства сеть.",
- tip3:"🔄 При нестабильном соединении можно перезапустить роутер.",tip4:"🌐 Сравни результаты в разное время суток.",
- settingsTitle:"⚙️ Настройки приложения",languageLabel:"🌍 Язык приложения",
- themeLabel:"🎨 Тема приложения",settingsNote:"Выбранные настройки сохраняются на этом устройстве.",
- aboutTitle:"ℹ️ О приложении",aboutText:"Приложение оценивает скорость, задержку и стабильность интернет-соединения. Оно не увеличивает физическую мощность Wi-Fi.",
- tabHome:"Главная",tabNetwork:"Сеть",tabStats:"Статистика",tabDiagnosis:"Диагноз",tabSettings:"Настройки",
- ready:"Готов к проверке",waiting:"Ожидаем проверку",noHistory:"Проверок пока нет",
- noDiagnosis:"Запусти тест, чтобы получить оценку соединения.",
- noDiagnosisPage:"Сначала запусти проверку на главной странице.",
- online:"🟢 Подключение к сети есть",offline:"🔴 Нет подключения к сети",
- downloadTest:"Измеряем загрузку: тест",uploadTest:"Измеряем отдачу: тест",
- latencyTest:"Измеряем задержку: запрос",stabilityTest:"Проверка стабильности: запрос",
- of:"из",preparing:"Подготовка проверки...",running:"⏳ ИДЁТ ПРОВЕРКА...",
- done:"✅ Проверка успешно завершена!",noInternet:"Нет подключения",
- timeout:"Время ожидания истекло. Попробуй ещё раз.",
- error:"Не удалось выполнить тест. Проверь интернет и попробуй снова.",
- qualityExcellent:"Отличное соединение",qualityGood:"Хорошее соединение",
- qualityAverage:"Среднее соединение",qualityWeak:"Слабое соединение",
- lowDown:"Скорость загрузки низкая. Проверь загруженность сети и соединение с роутером.",
- moderateDown:"Скорость загрузки умеренная. Большие загрузки могут занимать больше времени.",
- lowUp:"Скорость отдачи низкая. Отправка файлов может быть медленной.",
- moderateUp:"Скорость отдачи умеренная. Отправка больших файлов может занимать больше времени.",
- highPing:"Задержка высокая. Попробуй проверить соединение позже.",
- midPing:"Задержка повышена. Возможна загруженность сети или удалённость сервера.",
- noProblems:"Явных проблем по результатам этого теста не обнаружено.",
- noData:"Запусти проверку для построения графика",
- serverChecking:"Проверяем тестовый сервер...",serverUp:"🟢 Тестовый сервер доступен",
- serverDown:"🔴 Тестовый сервер недоступен",failed:"Неудачные запросы",
- someFailed:"Некоторые запросы не завершились успешно. Возможны временные проблемы связи или сервера.",
- allSuccess:"Все запросы завершились успешно. Тестовый сервер отвечал на запросы.",
- noResponses:"Не удалось получить ответы. Проверь подключение и повтори проверку.",
- jitterHigh:"Время HTTP-ответов заметно менялось. Попробуй повторить тест позже.",
- confirmClear:"Удалить всю историю проверок?",networkDetails:"Тип соединения: ",
- themeDark:"Тёмная",themeLight:"Светлая"
-},
-en:{
- networkTitle:"📡 Network status",download:"Download",upload:"Upload",latency:"Latency",
- startTest:"🚀 START TEST",scoreTitle:"⭐ Connection score",outOf:"out of 100",
- stabilityTitle:"📶 Stability analysis",average:"Average response",jitter:"Jitter",
- successful:"Successful",of20:"out of 20",jitterNote:"Jitter is estimated from differences between sequential HTTP responses. It is not network-layer jitter.",
- networkInfo:"🌐 Connection information",refresh:"Refresh information",
- chartTitle:"📊 Speed chart",last20:"Last 20 tests · Mbps",historyTitle:"🕘 Test history",
- clearHistory:"Clear history",diagnosisTitle:"🧠 Smart diagnosis",tipsTitle:"💡 Tips",
- tip1:"📍 Try moving closer to the router.",tip2:"📱 Check whether other devices are using the network.",
- tip3:"🔄 Restarting the router may help with an unstable connection.",tip4:"🌐 Compare results at different times of day.",
- settingsTitle:"⚙️ App settings",languageLabel:"🌍 App language",themeLabel:"🎨 App theme",
- settingsNote:"Your settings are saved on this device.",aboutTitle:"ℹ️ About",
- aboutText:"The app estimates internet speed, latency and stability. It cannot physically increase Wi-Fi power.",
- tabHome:"Home",tabNetwork:"Network",tabStats:"Stats",tabDiagnosis:"Diagnosis",tabSettings:"Settings",
- ready:"Ready to test",waiting:"Waiting for test",noHistory:"No tests yet",
- noDiagnosis:"Run a test to get a connection score.",noDiagnosisPage:"Run a test on the home screen first.",
- online:"🟢 Network connection available",offline:"🔴 No network connection",
- downloadTest:"Download test",uploadTest:"Upload test",latencyTest:"Latency request",
- stabilityTest:"Stability request",of:"of",preparing:"Preparing test...",running:"⏳ TESTING...",
- done:"✅ Test completed!",noInternet:"No connection",timeout:"Timed out. Please try again.",
- error:"Test failed. Check your internet connection and try again.",
- qualityExcellent:"Excellent connection",qualityGood:"Good connection",
- qualityAverage:"Average connection",qualityWeak:"Weak connection",
- lowDown:"Download speed is low. Check network usage and router connection.",
- moderateDown:"Download speed is moderate. Large downloads may take longer.",
- lowUp:"Upload speed is low. Sending files may be slow.",
- moderateUp:"Upload speed is moderate. Large uploads may take longer.",
- highPing:"Latency is high. Try testing again later.",
- midPing:"Latency is elevated. The network may be busy or the server may be far away.",
- noProblems:"No obvious problems were detected in this test.",
- noData:"Run a test to build the chart",serverChecking:"Checking test server...",
- serverUp:"🟢 Test server available",serverDown:"🔴 Test server unavailable",
- failed:"Failed requests",someFailed:"Some requests failed. Temporary network or server issues may be occurring.",
- allSuccess:"All requests succeeded. The test server responded to every request.",
- noResponses:"No responses received. Check your connection and try again.",
- jitterHigh:"HTTP response times varied noticeably. Try again later.",
- confirmClear:"Delete all test history?",networkDetails:"Connection type: ",
- themeDark:"Dark",themeLight:"Light"
-},
-kk:{
- networkTitle:"📡 Желі күйі",download:"Жүктеу",upload:"Жіберу",latency:"Кідіріс",
- startTest:"🚀 ТЕКСЕРУДІ БАСТАУ",scoreTitle:"⭐ Байланыс сапасы",outOf:"100-ден",
- stabilityTitle:"📶 Тұрақтылықты талдау",average:"Орташа жауап",jitter:"Джиттер",
- successful:"Сәтті",of20:"20-дан",jitterNote:"Джиттер тізбекті HTTP жауаптарының айырмашылығы бойынша есептеледі. Бұл жуық мән.",
- networkInfo:"🌐 Қосылым туралы ақпарат",refresh:"Ақпаратты жаңарту",
- chartTitle:"📊 Жылдамдық графигі",last20:"Соңғы 20 тексеру · Мбит/с",
- historyTitle:"🕘 Тексеру тарихы",clearHistory:"Тарихты тазалау",
- diagnosisTitle:"🧠 Ақылды диагностика",tipsTitle:"💡 Кеңестер",
- tip1:"📍 Роутерге жақындап көріңіз.",tip2:"📱 Басқа құрылғылар желіні жүктеп тұрмағанын тексеріңіз.",
- tip3:"🔄 Байланыс тұрақсыз болса, роутерді қайта іске қосып көріңіз.",tip4:"🌐 Нәтижелерді әр уақытта салыстырыңыз.",
- settingsTitle:"⚙️ Қолданба баптаулары",languageLabel:"🌍 Қолданба тілі",
- themeLabel:"🎨 Қолданба тақырыбы",settingsNote:"Таңдалған баптаулар осы құрылғыда сақталады.",
- aboutTitle:"ℹ️ Қолданба туралы",aboutText:"Қолданба интернет жылдамдығын, кідірісті және тұрақтылықты бағалайды. Wi-Fi қуатын физикалық түрде арттырмайды.",
- tabHome:"Басты",tabNetwork:"Желі",tabStats:"Статистика",tabDiagnosis:"Диагноз",tabSettings:"Баптау",
- ready:"Тексеруге дайын",waiting:"Тексеруді күту",noHistory:"Әзірге тексерулер жоқ",
- noDiagnosis:"Байланысты бағалау үшін тестті бастаңыз.",noDiagnosisPage:"Алдымен басты бетте тестті бастаңыз.",
- online:"🟢 Желіге қосылған",offline:"🔴 Желіге қосылмаған",
- downloadTest:"Жүктеуді өлшеу",uploadTest:"Жіберуді өлшеу",latencyTest:"Кідірісті өлшеу",
- stabilityTest:"Тұрақтылықты тексеру",of:"ішінен",preparing:"Тексеру дайындалуда...",
- running:"⏳ ТЕКСЕРІЛУДЕ...",done:"✅ Тексеру аяқталды!",noInternet:"Байланыс жоқ",
- timeout:"Күту уақыты аяқталды. Қайталап көріңіз.",error:"Тест орындалмады. Интернетті тексеріңіз.",
- qualityExcellent:"Өте жақсы байланыс",qualityGood:"Жақсы байланыс",
- qualityAverage:"Орташа байланыс",qualityWeak:"Әлсіз байланыс",
- lowDown:"Жүктеу жылдамдығы төмен. Желіні және роутерді тексеріңіз.",
- moderateDown:"Жүктеу жылдамдығы орташа.",lowUp:"Жіберу жылдамдығы төмен.",
- moderateUp:"Жіберу жылдамдығы орташа.",highPing:"Кідіріс жоғары. Кейінірек тексеріңіз.",
- midPing:"Кідіріс жоғарылаған. Желі жүктелген болуы мүмкін.",
- noProblems:"Бұл тестте айқын мәселелер анықталмады.",
- noData:"График үшін тестті бастаңыз",serverChecking:"Сервер тексерілуде...",
- serverUp:"🟢 Тест сервері қолжетімді",serverDown:"🔴 Тест сервері қолжетімсіз",
- failed:"Сәтсіз сұраулар",someFailed:"Кейбір сұраулар сәтсіз аяқталды.",
- allSuccess:"Барлық сұраулар сәтті аяқталды.",noResponses:"Жауап алынбады. Қосылымды тексеріңіз.",
- jitterHigh:"HTTP жауап уақыты айтарлықтай өзгерді.",confirmClear:"Барлық тарихты жою керек пе?",
- networkDetails:"Қосылым түрі: ",themeDark:"Қараңғы",themeLight:"Ашық"
-},
-ar:{
- networkTitle:"📡 حالة الشبكة",download:"تنزيل",upload:"رفع",latency:"التأخير",
- startTest:"🚀 بدء الاختبار",scoreTitle:"⭐ تقييم الاتصال",outOf:"من 100",
- stabilityTitle:"📶 تحليل الاستقر
+try{
+ const saved=JSON.parse(localStorage.getItem(KEY)||"[]");
+ if(Array.isArray(saved))historyData=saved;
+}catch(e){historyData=[]}
+
+function navigate(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelector('.tab[data-page="'+id+'"]').classList.add("active");
+ if(id==="home")drawChart();
+}
+document.querySelectorAll(".tab").forEach(btn=>{
+ btn.addEventListener("click",()=>navigate(btn.dataset.page));
+});
+
+function updateConnection(){
+ const online=navigator.onLine;
+ $("connection").textContent=online?"Подключение к сети есть":"Нет подключения к интернету";
+ $("statusDot").style.background=online?"#00e9ad":"#ff5555";
+ $("statusDot").style.boxShadow=online?"0 0 14px #00e9ad":"0 0 14px #ff5555";
+}
+window.addEventListener("online",updateConnection);
+window.addEventListener("offline",updateConnection);
+
+function fmt(n){return Number.isFinite(n)?n.toFixed(2):"—"}
+function progress(n){$("progressBar").style.width=n+"%"}
+
+async function downloadTest(){
+ let results=[];
+ for(let i=0;i<3;i++){
+  $("testStatus").textContent="Измерение загрузки "+(i+1)+"/3...";
+  const size=2*1024*1024;
+  const start=performance.now();
+  const res=await fetch("https://speed.cloudflare.com/__down?bytes="+size+"&r="+Math.random(),{cache:"no-store"});
+  if(!res.ok)throw Error("Download failed");
+  const data=await res.arrayBuffer();
+  const seconds=(performance.now()-start)/1000;
+  if(seconds>0&&data.byteLength)results.push(data.byteLength*8/seconds/1000000);
+ }
+ if(!results.length)throw Error("No download result");
+ return results.reduce((a,b)=>a+b,0)/results.length;
+}
+
+async function uploadTest(){
+ let results=[];
+ for(let i=0;i<3;i++){
+  $("testStatus").textContent="Измерение отдачи "+(i+1)+"/3...";
+  const size=512*1024;
+  const data=new Uint8Array(size);
+  if(crypto&&crypto.getRandomValues){
+   for(let p=0;p<size;p+=65536)crypto.getRandomValues(data.subarray(p,Math.min(p+65536,size)));
+  }
+  const start=performance.now();
+  const res=await fetch("https://speed.cloudflare.com/__up",{method:"POST",body:data,cache:"no-store"});
+  if(!res.ok)throw Error("Upload failed");
+  await res.arrayBuffer();
+  const seconds=(performance.now()-start)/1000;
+  if(seconds>0)results.push(size*8/seconds/1000000);
+ }
+ if(!results.length)throw Error("No upload result");
+ return results.reduce((a,b)=>a+b,0)/results.length;
+}
+
+async function latencyTest(){
+ let results=[];
+ for(let i=0;i<10;i++){
+  $("testStatus").textContent="Измерение задержки "+(i+1)+"/10...";
+  const start=performance.now();
+  const res=await fetch("https://www.cloudflare.com/cdn-cgi/trace?r="+Math.random(),{cache:"no-store"});
+  if(!res.ok)throw Error("Latency failed");
+  await res.arrayBuffer();
+  results.push(performance.now()-start);
+ }
+ return results.reduce((a,b)=>a+b,0)/results.length;
+}
+
+async function startTest(){
+ if(running)return;
+ if(!navigator.onLine){updateConnection();$("testStatus").textContent="Нет подключения к интернету.";return}
+ running=true;
+ $("startTest").disabled=true;$("analysisTest").disabled=true;
+ progress(5);
+ try{
+  const down=await downloadTest();progress(35);
+  const up=await uploadTest();progress(70);
+  const ping=await latencyTest();progress(100);
+  $("download").textContent=fmt(down);
+  $("upload").textContent=fmt(up);
+  $("ping").textContent=Math.round(ping);
+  $("detailDownload").textContent=fmt(down);
+  $("detailUpload").textContent=fmt(up);
+  $("detailPing").textContent=Math.round(ping);
+  historyData.unshift({download:down,upload:up,ping,date:new Date().toLocaleString()});
+  historyData=historyData.slice(0,20);
+  try{localStorage.setItem(KEY,JSON.stringify(historyData))}catch(e){}
+  renderHistory();drawChart();diagnose(down,up,ping);
+  $("testStatus").textContent="Проверка завершена!";
+ }catch(e){
+  console.error(e);
+  $("testStatus").textContent="Ошибка проверки. Проверь соединение и попробуй ещё раз.";
+ }finally{
+  running=false;$("startTest").disabled=false;$("analysisTest").disabled=false;
+ }
+}
+
+function diagnose(down,up,ping){
+ let score=Math.round(Math.min(40,down/2.5)+Math.min(30,up/1.7)+Math.max(0,30-ping/5));
+ score=Math.max(0,Math.min(100,score));
+ $("score").textContent=score;
+ $("gauge").style.background="conic-gradient(#00dfff "+score*3.6+"deg,#087de9 "+score*3.6+"deg,#092849 0deg)";
+ let title,text;
+ if(score>=80){title="Отличное соединение";text="Сеть показывает хорошие результаты. Подходит для большинства повседневных задач."}
+ else if(score>=55){title="Хорошее соединение";text="Интернет работает нормально. Результаты могут зависеть от нагрузки сети."}
+ else if(score>=30){title="Среднее соединение";text="Попробуй приблизиться к роутеру и повторить проверку."}
+ else{title="Слабое соединение";text="Проверь роутер, подключение и возможные помехи Wi-Fi."}
+ $("diagnosisTitle").textContent=title;
+ $("diagnosisText").textContent=text;
+}
+
+function renderHistory(){
+ const box=$("history");box.replaceChildren();
+ if(!historyData.length){
+  const empty=document.createElement("div");empty.className="empty";empty.textContent="Проверок пока нет";box.append(empty);return;
+ }
+ historyData.forEach(item=>{
+  const row=document.createElement("div");row.className="history-item";
+  const date=document.createElement("b");date.textContent=item.date||"";
+  const details=document.createElement("div");
+  details.textContent="↓ "+fmt(item.download)+" Мбит/с   ↑ "+fmt(item.upload)+" Мбит/с   ◷ "+Math.round(item.ping)+" мс";
+  row.append(date,details);box.append(row);
+ });
+}
+
+function drawChart(){
+ const c=$("chart"),rect=c.getBoundingClientRect();
+ if(!rect.width)return;
+ const ratio=window.devicePixelRatio||1,w=rect.width,h=180;
+ c.width=w*ratio;c.height=h*ratio;
+ const ctx=c.getContext("2d");ctx.scale(ratio,ratio);
+ const left=32,right=5,top=8,bottom=20,pw=w-left-right,ph=h-top-bottom;
+ ctx.clearRect(0,0,w,h);
+ ctx.font="12px Arial";ctx.fillStyle="#9bcafa";ctx.strokeStyle="#17466d";ctx.lineWidth=.8;
+ for(let i=0;i<=4;i++){
+  const y=top+ph*i/4;
+  ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+  ctx.fillText(String(100-i*25),1,y+4);
+ }
+ for(let i=0;i<=8;i++){
+  const x=left+pw*i/8;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+ph);ctx.stroke();
+ }
+ const data=historyData.slice(0,20).reverse();
+ const max=Math.max(10,...data.map(d=>Math.max(d.download||0,d.upload||0)));
+ function line(key,color){
+  if(!data.length)return;
+  ctx.beginPath();
+  data.forEach((d,i)=>{
+   const x=left+(data.length===1?pw/2:pw*i/(data.length-1));
+   const y=top+ph-(d[key]||0)/max*ph;
+   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
+ }
+ line("download","#00cfff");line("upload","#ffad42");
+}
+window.addEventListener("112
