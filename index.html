@@ -497,18 +497,26 @@ crypto.getRandomValues(bytes.subarray(i,Math.min(i+65536,bytes.length)));
 }
 const start=performance.now();
 const result=await timedFetch(
-"https://speed.cloudflare.com/__up",
+"https://speed.cloudflare.com/__up", 
 {method:"POST",body:bytes,headers:{"Content-Type":"application/octet-stream"}},
 30000
 );
 return bytes.length*8/((result.time-start)/1000)/1000000;
 }
+
 async function pingTest(){
   const times=[];
   for(let i=0;i<5;i++){
     const start=performance.now();
-    await fetch("https://www.cloudflare.com/cdn-cgi/trace?check="+Date.now()+"-"+i,{cache:"no-store",mode:"cors"});
-    times.push(performance.now()-start);
+    try{
+      await fetch("https://www.cloudflare.com/cdn-cgi/trace?check="+Date.now()+"-"+i,{
+        cache:"no-store",
+        mode:"no-cors"
+      });
+      times.push(performance.now()-start);
+    }catch(e){
+      times.push(performance.now()-start);
+    }
   }
   times.sort((a,b)=>a-b);
   return Math.round(times[2]);
@@ -518,33 +526,62 @@ async function runTest(){
   const btn=document.getElementById("startTest");
   const status=document.getElementById("status");
   const result=document.getElementById("result");
+
   btn.disabled=true;
   btn.textContent="ТЕСТИРОВАНИЕ...";
   status.textContent="Проверяем соединение...";
-  result.innerHTML="";
+  result.textContent="";
+
   try{
-    const ping=await pingTest();
+    let ping=0;
+    try{
+      ping=await pingTest();
+    }catch(e){
+      ping=0;
+    }
+
     status.textContent="Проверяем загрузку...";
     const down=await downloadTest();
+
     status.textContent="Проверяем отправку...";
-    let up="—";
+    let up="Недоступно";
     try{
       up=(await uploadTest()).toFixed(2);
-    }catch(e){
-      up="Недоступно";
-    }
+    }catch(e){}
+
     document.getElementById("ping").textContent=ping+" мс";
     document.getElementById("download").textContent=down.toFixed(2)+" Мбит/с";
-    document.getElementById("upload").textContent=typeof up==="string"?up:up+" Мбит/с";
-    const score=Math.max(1,Math.min(100,Math.round(100-ping/5+down*0.5)));
+    document.getElementById("upload").textContent=
+      up==="Недоступно"?up:up+" Мбит/с";
+
+    const score=Math.max(1,Math.min(100,
+      Math.round(100-ping/5+down*0.5)
+    ));
     document.getElementById("score").textContent=score;
+
     status.textContent="Тест завершён";
-    result.innerHTML="<p>Загрузка: "+down.toFixed(2)+" Мбит/с</p><p>Отправка: "+up+(up==="Недоступно"?"":" Мбит/с")+"</p><p>Отклик: "+ping+" мс</p>";
-    const history=JSON.parse(localStorage.getItem("wboost_history")||"[]");
-    history.unshift({date:new Date().toLocaleString(),down:down.toFixed(2),up:up,ping:ping});
-    localStorage.setItem("wboost_history",JSON.stringify(history.slice(0,10)));
+    result.innerHTML=
+      "<p>Загрузка: "+down.toFixed(2)+" Мбит/с</p>"+
+      "<p>Отправка: "+up+(up==="Недоступно"?"":" Мбит/с")+"</p>"+
+      "<p>Отклик: "+ping+" мс</p>";
+
+    const history=JSON.parse(
+      localStorage.getItem("wboost_history")||"[]"
+    );
+    history.unshift({
+      date:new Date().toLocaleString(),
+      down:down.toFixed(2),
+      up:up,
+      ping:ping
+    });
+    localStorage.setItem(
+      "wboost_history",
+      JSON.stringify(history.slice(0,10))
+    );
+
     renderHistory();
     drawChart();
+
   }catch(e){
     status.textContent="Не удалось завершить тест. Проверь интернет и повтори.";
     result.textContent="Ошибка: "+e.message;
@@ -560,4 +597,4 @@ drawChart();
 })();
 </script>
 </body>
-</html>
+  </html>
