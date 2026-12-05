@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "wifi-boost-pro-v10-2";
+const CACHE_NAME = "wifi-boost-pro-v10-5";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
