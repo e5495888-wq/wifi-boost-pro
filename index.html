@@ -4,555 +4,512 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
 <title>WiFi BOOST PRO</title>
-
 <style>
-*{box-sizing:border-box}
-body{
+:root {
+  --bg:#0b1020;
+  --card:#151e33;
+  --text:#f4f7ff;
+  --muted:#9aa8c4;
+  --accent:#35d6a0;
+  --blue:#5794ff;
+  --border:#283653;
+}
+* {box-sizing:border-box}
+body {
   margin:0;
-  padding:18px;
-  background:#101827;
-  color:#f1f5f9;
+  padding:16px 16px 100px;
+  background:var(--bg);
+  color:var(--text);
   font-family:Arial,sans-serif;
 }
-.container{max-width:850px;margin:auto}
-header{
+body.light {
+  --bg:#eef3fa;
+  --card:#ffffff;
+  --text:#17233b;
+  --muted:#65738c;
+  --border:#d9e1ed;
+}
+header {
   display:flex;
   justify-content:space-between;
   align-items:center;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-bottom:22px;
+  gap:10px;
+  margin-bottom:18px;
 }
-h1{font-size:25px;margin:0;color:#38bdf8}
-select,button{
-  border:0;
+.logo {
+  font-size:20px;
+  font-weight:bold;
+  color:var(--accent);
+}
+select,button {
+  border:1px solid var(--border);
   border-radius:10px;
-  padding:12px;
-  font-size:15px;
+  padding:10px;
+  background:var(--card);
+  color:var(--text);
 }
-select{background:#263449;color:white}
-.card{
-  background:#1b293b;
-  border:1px solid #304158;
-  border-radius:16px;
-  padding:20px;
-  margin-bottom:16px;
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:17px;
+  margin-bottom:14px;
 }
-.status{
-  color:#a8b8cc;
-  min-height:24px;
-  margin:12px 0;
-}
-.main-button{
-  width:100%;
-  background:#0284c7;
-  color:white;
-  font-weight:bold;
-  padding:16px;
-  cursor:pointer;
-}
-button:disabled{opacity:.55;cursor:not-allowed}
-.metrics{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-}
-.metric{
-  background:#263449;
-  padding:16px 8px;
-  border-radius:12px;
-  text-align:center;
-}
-.metric strong{
-  display:block;
-  font-size:25px;
-  color:#38bdf8;
-  margin:8px 0;
-  overflow-wrap:anywhere;
-}
-.metric span{font-size:13px;color:#cbd5e1}
-h2{font-size:19px;margin:0 0 15px}
-.score{
-  font-size:35px;
-  color:#38bdf8;
-  font-weight:bold;
-  margin:8px 0;
-}
-.small{color:#a8b8cc;font-size:13px}
-.clear-button{
-  background:#334155;
-  color:white;
-  cursor:pointer;
-}
-.history-item{
+h2 {font-size:19px;margin:0 0 14px}
+h3 {font-size:16px;margin:0 0 10px}
+.muted {color:var(--muted)}
+.status {
   display:flex;
-  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.dot {
+  width:10px;height:10px;
+  border-radius:50%;
+  background:#888;
+}
+.dot.online {background:var(--accent)}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
   gap:10px;
-  flex-wrap:wrap;
-  border-bottom:1px solid #304158;
-  padding:12px 0;
-  font-size:14px;
 }
-canvas{width:100%;height:220px;display:block}
-footer{
+.stat {
+  background:var(--bg);
+  border-radius:12px;
+  padding:13px;
+}
+.stat strong {
+  display:block;
+  font-size:21px;
+  margin-top:7px;
+}
+.big-score {
+  font-size:48px;
+  font-weight:bold;
   text-align:center;
-  color:#8494a9;
+  color:var(--accent);
+  margin:12px;
+}
+.primary {
+  width:100%;
+  background:var(--accent);
+  color:#071b16;
+  border:0;
+  font-weight:bold;
+  padding:15px;
+  font-size:16px;
+}
+.secondary {width:100%;margin-top:8px}
+.page {display:none}
+.page.active {display:block}
+nav {
+  position:fixed;
+  bottom:0;left:0;right:0;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  background:var(--card);
+  border-top:1px solid var(--border);
+  padding:9px 4px calc(9px + env(safe-area-inset-bottom));
+}
+nav button {
+  border:0;
+  background:transparent;
   font-size:12px;
+  padding:8px 2px;
+}
+nav button.active {color:var(--accent)}
+.bar {
+  height:9px;
+  background:var(--border);
+  border-radius:10px;
+  overflow:hidden;
+}
+.bar span {
+  display:block;
+  height:100%;
+  width:0;
+  background:var(--accent);
+}
+.tip {
   padding:12px;
+  background:var(--bg);
+  border-radius:10px;
+  margin:8px 0;
 }
-@media(max-width:520px){
-  body{padding:12px}
-  .metrics{gap:6px}
-  .metric{padding:12px 4px}
-  .metric strong{font-size:19px}
-  .metric span{font-size:11px}
+.history-item {
+  border-bottom:1px solid var(--border);
+  padding:12px 0;
 }
+canvas {width:100%;height:180px}
+button:disabled {opacity:.5}
 </style>
 </head>
-
 <body>
-<div class="container">
 
-<header>
-  <h1>⚡ WiFi BOOST PRO</h1>
-  <select id="language" aria-label="Language">
-    <option value="ru">Русский</option>
-    <option value="en">English</option>
-  </select>
-</header>
-
-<section class="card">
-  <h2 data-i18n="testTitle">Проверка интернета</h2>
-  <div class="status" id="message" data-i18n="ready">
-    Готово к проверке
-  </div>
-  <button class="main-button" id="start" data-i18n="start">
-    НАЧАТЬ ПРОВЕРКУ
-  </button>
-</section>
-
-<section class="card">
-  <h2 data-i18n="results">Результаты</h2>
-  <div class="metrics">
-    <div class="metric">
-      <span data-i18n="download">Загрузка</span>
-      <strong id="down">—</strong>
-      <span>Mbps</span>
+<main>
+<section id="home" class="page active">
+  <div class="card">
+    <h2 data-i="network">Состояние сети</h2>
+    <div class="status">
+      <span id="dot" class="dot"></span>
+      <span id="connectionText">Проверка подключения...</span>
     </div>
-    <div class="metric">
-      <span data-i18n="upload">Отправка</span>
-      <strong id="up">—</strong>
-      <span>Mbps</span>
+    <div class="stats" style="margin-top:14px">
+      <div class="stat">
+        <span class="muted" data-i="download">Загрузка</span>
+        <strong id="download">— Mbps</strong>
+      </div>
+      <div class="stat">
+        <span class="muted" data-i="upload">Отдача</span>
+        <strong id="upload">— Mbps</strong>
+      </div>
+      <div class="stat">
+        <span class="muted" data-i="ping">Задержка</span>
+        <strong id="ping">— ms</strong>
+      </div>
+      <div class="stat">
+        <span class="muted" data-i="signal">Сигнал Wi-Fi</span>
+        <strong id="signal">—</strong>
+      </div>
     </div>
-    <div class="metric">
-      <span data-i18n="ping">Задержка</span>
-      <strong id="ping">—</strong>
-      <span>ms</span>
-    </div>
+    <p class="muted" data-i="signalInfo">
+      Точный уровень сигнала недоступен браузеру.
+    </p>
+  </div>
+  <div class="card">
+    <h2 data-i="speedTest">Тест скорости</h2>
+    <div class="big-score" id="score">—</div>
+    <p class="muted" style="text-align:center" data-i="scoreInfo">
+      Оценка соединения
+    </p>
+    <button class="primary" id="start" onclick="startTest()" data-i="start">
+      НАЧАТЬ ТЕСТ
+    </button>
+    <p id="testStatus" class="muted" style="text-align:center"></p>
+  </div>
+  <div class="card">
+    <h3 data-i="lastResult">Последний результат</h3>
+    <div id="latest" class="muted">Пока нет результатов</div>
   </div>
 </section>
 
-<section class="card">
-  <h2 data-i18n="analysis">Анализ соединения</h2>
-  <div class="score" id="score">— /100</div>
-  <p id="diagnosisText" data-i18n="noAnalysis">
-    Запустите проверку, чтобы получить оценку.
-  </p>
-  <p class="small">
-    <span data-i18n="stability">Оценка качества</span>:
-    <strong id="stabilityScore">—</strong>/100
-  </p>
-</section>
-
-<section class="card">
-  <h2 data-i18n="chartTitle">График скорости</h2>
-  <canvas id="chart" width="800" height="220"></canvas>
-  <p class="small" data-i18n="chartNote">
-    График показывает результаты последних проверок.
-  </p>
-</section>
-
-<section class="card">
-  <h2 data-i18n="historyTitle">История проверок</h2>
-  <div id="history">
-    <p class="small" data-i18n="emptyHistory">История пока пуста.</p>
+<section id="analysis" class="page">
+  <div class="card">
+    <h2 data-i="analysis">Анализ сети</h2>
+    <div class="stats">
+      <div class="stat">
+        <span class="muted" data-i="download">Загрузка</span>
+        <strong id="aDownload">—</strong>
+      </div>
+      <div class="stat">
+        <span class="muted" data-i="upload">Отдача</span>
+        <strong id="aUpload">—</strong>
+      </div>
+      <div class="stat">
+        <span class="muted" data-i="ping">Задержка</span>
+        <strong id="aPing">—</strong>
+      </div>
+      <div class="stat">
+        <span class="muted" data-i="quality">Качество</span>
+        <strong id="aQuality">—</strong>
+      </div>
+    </div>
   </div>
-  <button class="clear-button" id="clearHistory" data-i18n="clear">
-    Очистить историю
-  </button>
+  <div class="card">
+    <h3 data-i="chart">График скорости</h3>
+    <canvas id="chart" width="600" height="220"></canvas>
+  </div>
+  <div class="card">
+    <h3 data-i="tips">Советы</h3>
+    <div id="tips" class="tip">Запусти тест, чтобы получить советы.</div>
+  </div>
+  <div class="card">
+    <h3 data-i="diagnostics">Диагностика</h3>
+    <p id="diagnosticsText" class="muted">Ожидание теста.</p>
+  </div>
 </section>
 
-<footer data-i18n="footer">
-  WiFi BOOST PRO — инструмент диагностики интернет-соединения.
-</footer>
+<section id="history" class="page">
+  <div class="card">
+    <h2 data-i="history">История тестов</h2>
+    <div id="historyList" class="muted">История пока пуста.</div>
+    <button class="secondary" onclick="clearHistory()" data-i="clear">
+      Очистить историю
+    </button>
+  </div>
+</section>
 
-</div>
+<section id="settings" class="page">
+  <div class="card">
+    <h2 data-i="settings">Настройки</h2>
+    <p data-i="language">Язык</p>
+    <select id="languageSetting" onchange="setLanguage(this.value)">
+      <option value="ru">Русский</option>
+      <option value="en">English</option>
+    </select>
+    <p data-i="theme" style="margin-top:20px">Тема оформления</p>
+    <select id="themeSetting" onchange="setTheme(this.value)">
+      <option value="dark">Тёмная</option>
+      <option value="light">Светлая</option>
+    </select>
+  </div>
+  <div class="card">
+    <h3>WiFi BOOST PRO 12.0</h3>
+    <p class="muted" data-i="about">
+      Инструмент проверки интернет-соединения.
+    </p>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="active" onclick="showPage('home',this)">⌂<br><span data-i="home">Главная</span></button>
+  <button onclick="showPage('analysis',this)">▥<br><span data-i="analysis">Анализ</span></button>
+  <button onclick="showPage('history',this)">◷<br><span data-i="history">История</span></button>
+  <button onclick="showPage('settings',this)">⚙<br><span data-i="settings">Настройки</span></button>
+</nav>
 
 <script>
 const $ = id => document.getElementById(id);
 
-const translations = {
-  ru:{
-    testTitle:"Проверка интернета",
-    ready:"Готово к проверке",
-    start:"НАЧАТЬ ПРОВЕРКУ",
-    checking:"ПРОВЕРКА...",
-    results:"Результаты",
-    download:"Загрузка",
-    upload:"Отправка",
-    ping:"Задержка",
-    analysis:"Анализ соединения",
-    noAnalysis:"Запустите проверку, чтобы получить оценку.",
-    stability:"Оценка качества",
-    chartTitle:"График скорости",
-    chartNote:"График показывает результаты последних проверок.",
-    historyTitle:"История проверок",
-    emptyHistory:"История пока пуста.",
-    clear:"Очистить историю",
-    footer:"WiFi BOOST PRO — инструмент диагностики интернет-соединения.",
-    connecting:"Проверяем соединение...",
-    downloading:"Проверяем скорость загрузки...",
-    uploading:"Проверяем скорость отправки...",
-    done:"Проверка завершена!",
-    error:"Ошибка проверки: ",
-    good:"Хорошее интернет-соединение.",
-    medium:"Среднее качество соединения. Некоторые сайты могут загружаться медленно.",
-    slow:"Медленное соединение. Попробуйте подойти ближе к роутеру.",
-    cleared:"История очищена.",
-    date:"Дата",
-    noUpload:"Не удалось проверить отправку данных."
-  },
-  en:{
-    testTitle:"Internet test",
-    ready:"Ready to test",
-    start:"START TEST",
-    checking:"TESTING...",
-    results:"Results",
-    download:"Download",
-    upload:"Upload",
-    ping:"Latency",
-    analysis:"Connection analysis",
-    noAnalysis:"Start a test to get your score.",
-    stability:"Quality score",
-    chartTitle:"Speed chart",
-    chartNote:"The chart shows your recent test results.",
-    historyTitle:"Test history",
-    emptyHistory:"Your history is empty.",
-    clear:"Clear history",
-    footer:"WiFi BOOST PRO — internet connection diagnostic tool.",
-    connecting:"Checking connection...",
-    downloading:"Testing download speed...",
-    uploading:"Testing upload speed...",
-    done:"Test completed!",
-    error:"Test error: ",
-    good:"Good internet connection.",
-    medium:"Average connection quality. Some websites may load slowly.",
-    slow:"Slow connection. Try moving closer to your router.",
-    cleared:"History cleared.",
-    date:"Date",
-    noUpload:"Upload test was unavailable."
-  }
+const words = {
+ ru:{
+  network:"Состояние сети",download:"Загрузка",upload:"Отдача",
+  ping:"Задержка",signal:"Сигнал Wi-Fi",
+  signalInfo:"Точный уровень сигнала недоступен браузеру.",
+  speedTest:"Тест скорости",scoreInfo:"Оценка соединения",
+  start:"НАЧАТЬ ТЕСТ",lastResult:"Последний результат",
+  analysis:"Анализ сети",quality:"Качество",chart:"График скорости",
+  tips:"Советы",diagnostics:"Диагностика",history:"История тестов",
+  clear:"Очистить историю",settings:"Настройки",language:"Язык",
+  theme:"Тема оформления",about:"Инструмент проверки интернет-соединения.",
+  home:"Главная",online:"Подключение есть",offline:"Нет подключения",
+  testing:"Выполняется тест...",done:"Тест завершён",
+  error:"Не удалось выполнить тест. Попробуй ещё раз.",
+  empty:"История пока пуста.",none:"Пока нет результатов",
+  good:"Хорошее соединение",normal:"Среднее соединение",
+  weak:"Медленное соединение",advice:"Попробуй подойти ближе к роутеру или убрать препятствия.",
+  diagnosis:"Показатели зависят от сети и сервера тестирования.",
+  cleared:"История очищена."
+ },
+ en:{
+  network:"Network status",download:"Download",upload:"Upload",
+  ping:"Latency",signal:"Wi-Fi signal",
+  signalInfo:"Exact signal strength is not available to the browser.",
+  speedTest:"Speed test",scoreInfo:"Connection score",
+  start:"START TEST",lastResult:"Last result",
+  analysis:"Network analysis",quality:"Quality",chart:"Speed chart",
+  tips:"Tips",diagnostics:"Diagnostics",history:"Test history",
+  clear:"Clear history",settings:"Settings",language:"Language",
+  theme:"Appearance",about:"Internet connection testing tool.",
+  home:"Home",online:"Connected",offline:"Not connected",
+  testing:"Testing...",done:"Test completed",
+  error:"Test failed. Please try again.",
+  empty:"History is empty.",none:"No results yet",
+  good:"Good connection",normal:"Average connection",
+  weak:"Slow connection",advice:"Try moving closer to your router or removing obstacles.",
+  diagnosis:"Results depend on your network and test server.",
+  cleared:"History cleared."
+ }
 };
 
-let language = "ru";
-let history = [];
+let lang=localStorage.getItem("wboost_language")||"ru";
+let historyData=JSON.parse(localStorage.getItem("wboost_history")||"[]");
+let lastResult=null;
+let chartValues=[];
 
-try{
-  language = localStorage.getItem("wboost_language") || "ru";
-  if(!translations[language]) language = "ru";
-  history = JSON.parse(localStorage.getItem("wboost_history") || "[]");
-  if(!Array.isArray(history)) history = [];
-}catch(e){
-  language = "ru";
-  history = [];
-}
+function t(key){return words[lang][key]||key}
 
-function t(key){
-  return translations[language][key] || key;
-}
-
-function saveHistory(){
-  try{
-    localStorage.setItem("wboost_history",JSON.stringify(history));
-  }catch(e){}
-}
-
-function setLanguage(lang){
-  language = translations[lang] ? lang : "ru";
-
-  try{
-    localStorage.setItem("wboost_language",language);
-  }catch(e){}
-
-  document.documentElement.lang = language;
-  $("language").value = language;
-
-  document.querySelectorAll("[data-i18n]").forEach(element=>{
-    const key = element.dataset.i18n;
-    element.textContent = t(key);
+function setLanguage(value){
+  lang=value;
+  localStorage.setItem("wboost_language",lang);
+  document.documentElement.lang=lang;
+  $("language").value=lang;
+  $("languageSetting").value=lang;
+  document.querySelectorAll("[data-i]").forEach(el=>{
+    el.textContent=t(el.dataset.i);
   });
-
+  updateNetwork();
   renderHistory();
+  updateTips();
+  if(lastResult) showResult(lastResult);
+}
+
+function setTheme(value){
+  document.body.classList.toggle("light",value==="light");
+  localStorage.setItem("wboost_theme",value);
+  $("themeSetting").value=value;
   drawChart();
 }
 
-$("language").addEventListener("change",()=>{
-  setLanguage($("language").value);
-});
+function showPage(id,button){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  $(id).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  if(id==="analysis") drawChart();
+}
 
-function pingTest(){
-  return new Promise(async(resolve,reject)=>{
-    const times = [];
+function updateNetwork(){
+  const online=navigator.onLine;
+  $("dot").classList.toggle("online",online);
+  $("connectionText").textContent=online?t("online"):t("offline");
+  const conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  if(conn && conn.downlink){
+    $("download").textContent=conn.downlink+" Mbps*";
+  }
+}
 
-    for(let i=0;i<4;i++){
-      const start = performance.now();
+function showResult(result){
+  $("download").textContent=result.down+" Mbps";
+  $("upload").textContent=result.up+" Mbps";
+  $("ping").textContent=result.ping+" ms";
+  $("score").textContent=result.down;
+  $("latest").textContent=
+    result.down+" Mbps • "+result.up+" Mbps • "+result.ping+" ms";
+  $("aDownload").textContent=result.down+" Mbps";
+  $("aUpload").textContent=result.up+" Mbps";
+  $("aPing").textContent=result.ping+" ms";
+  const quality=result.down>=25?t("good"):
+    result.down>=5?t("normal"):t("weak");
+  $("aQuality").textContent=quality;
+  $("diagnosticsText").textContent=t("diagnosis");
+  updateTips();
+}
 
-      try{
-        await fetch(
-          "https://speed.cloudflare.com/__down?bytes=0&nocache="+Date.now()+"_"+i,
-          {cache:"no-store"}
-        );
-        times.push(performance.now()-start);
-      }catch(e){
-        reject(e);
-        return;
-      }
-    }
+function updateTips(){
+  if(!lastResult){
+    $("tips").textContent=t("advice");
+    return;
+  }
+  $("tips").textContent=lastResult.down<10?t("advice"):t("good");
+}
 
-    times.sort((a,b)=>a-b);
-    resolve(Math.round(times.reduce((a,b)=>a+b,0)/times.length));
-  });
+async function pingTest(){
+  const times=[];
+  for(let i=0;i<3;i++){
+    const start=performance.now();
+    await fetch("https://www.cloudflare.com/cdn-cgi/trace?x="+Math.random(),{
+      mode:"no-cors",cache:"no-store"
+    });
+    times.push(performance.now()-start);
+  }
+  return Math.round(times.reduce((a,b)=>a+b,0)/times.length);
 }
 
 async function downloadTest(){
-  const bytes = 4000000;
-  const url = "https://speed.cloudflare.com/__down?bytes="+bytes+
-    "&nocache="+Date.now();
-
-  const start = performance.now();
-
-  const response = await fetch(url,{cache:"no-store"});
-
+  const start=performance.now();
+  const response=await fetch(
+    "https://speed.cloudflare.com/__down?bytes=3000000&x="+Math.random(),
+    {cache:"no-store"}
+  );
   if(!response.ok) throw new Error("Download failed");
-
-  const data = await response.arrayBuffer();
-  const seconds = (performance.now()-start)/1000;
-
-  if(seconds <= 0) throw new Error("Invalid test time");
-
-  return (data.byteLength*8/seconds/1000000);
+  const data=await response.arrayBuffer();
+  const seconds=(performance.now()-start)/1000;
+  return Number((data.byteLength*8/seconds/1000000).toFixed(2));
 }
 
 async function uploadTest(){
-  const bytes = 500000;
-  const data = new Uint8Array(bytes);
-  crypto.getRandomValues(data.subarray(0,Math.min(bytes,65536)));
-
-  for(let i=65536;i<bytes;i+=65536){
-    crypto.getRandomValues(data.subarray(i,Math.min(i+65536,bytes)));
-  }
-
-  const start = performance.now();
-
-  const response = await fetch(
-    "https://speed.cloudflare.com/__up?nocache="+Date.now(),
-    {
-      method:"POST",
-      body:data,
-      cache:"no-store"
-    }
-  );
-
+  const data=new Uint8Array(300000);
+  crypto.getRandomValues(data);
+  const start=performance.now();
+  const response=await fetch("https://speed.cloudflare.com/__up",{
+    method:"POST",
+    body:data,
+    cache:"no-store"
+  });
   if(!response.ok) throw new Error("Upload failed");
-
-  const seconds = (performance.now()-start)/1000;
-
-  if(seconds <= 0) throw new Error("Invalid test time");
-
-  return (bytes*8/seconds/1000000);
+  const seconds=(performance.now()-start)/1000;
+  return Number((data.byteLength*8/seconds/1000000).toFixed(2));
 }
 
-function getScore(download,ping){
-  let speedPoints = Math.min(download/100,1)*60;
-  let pingPoints = Math.max(0,40-ping/5);
-  return Math.max(1,Math.min(100,Math.round(speedPoints+pingPoints)));
-}
-
-function getDiagnosis(score){
-  if(score>=75) return t("good");
-  if(score>=45) return t("medium");
-  return t("slow");
-}
-
-async function runTest(){
-  const button = $("start");
-  const message = $("message");
-
-  button.disabled = true;
-  button.textContent = t("checking");
-
-  $("down").textContent = "—";
-  $("up").textContent = "—";
-  $("ping").textContent = "—";
-  $("score").textContent = "— /100";
-  $("stabilityScore").textContent = "—";
-  $("diagnosisText").textContent = t("noAnalysis");
-
+async function startTest(){
+  if(!navigator.onLine){
+    $("testStatus").textContent=t("offline");
+    return;
+  }
+  const button=$("start");
+  button.disabled=true;
+  $("testStatus").textContent=t("testing");
   try{
-    message.textContent = t("connecting");
-    const ping = await pingTest();
-
-    message.textContent = t("downloading");
-    const download = await downloadTest();
-
-    message.textContent = t("uploading");
-
-    let upload = null;
-
-    try{
-      upload = await uploadTest();
-    }catch(e){
-      upload = null;
-    }
-
-    const score = getScore(download,ping);
-
-    $("down").textContent = download.toFixed(2);
-    $("up").textContent = upload===null ? "—" : upload.toFixed(2);
-    $("ping").textContent = ping;
-
-    $("score").textContent = score+" /100";
-    $("stabilityScore").textContent = score;
-    $("diagnosisText").textContent = getDiagnosis(score);
-
-    history.unshift({
-      date:Date.now(),
-      down:Number(download.toFixed(2)),
-      up:upload===null ? null : Number(upload.toFixed(2)),
+    const ping=await pingTest();
+    const down=await downloadTest();
+    let up="—";
+    try{up=await uploadTest()}catch(e){}
+    const result={
+      down:down,
+      up:up,
       ping:ping,
-      score:score
-    });
-
-    history = history.slice(0,10);
-    saveHistory();
+      date:new Date().toLocaleString()
+    };
+    lastResult=result;
+    historyData.unshift(result);
+    historyData=historyData.slice(0,20);
+    localStorage.setItem("wboost_history",JSON.stringify(historyData));
+    chartValues.push(down);
+    chartValues=chartValues.slice(-12);
+    showResult(result);
     renderHistory();
-    drawChart();
-
-    message.textContent = t("done");
-
+    $("testStatus").textContent=t("done");
   }catch(error){
-    message.textContent = t("error")+
-      (error.message || "Network error");
+    $("testStatus").textContent=t("error");
   }finally{
-    button.disabled = false;
-    button.textContent = t("start");
+    button.disabled=false;
   }
 }
-
-$("start").addEventListener("click",runTest);
 
 function renderHistory(){
-  const container = $("history");
-  container.textContent = "";
-
-  if(history.length===0){
-    const empty = document.createElement("p");
-    empty.className = "small";
-    empty.textContent = t("emptyHistory");
-    container.appendChild(empty);
+  const list=$("historyList");
+  if(!historyData.length){
+    list.textContent=t("empty");
     return;
   }
-
-  history.forEach(item=>{
-    const row = document.createElement("div");
-    row.className = "history-item";
-
-    const date = document.createElement("span");
-    date.textContent = new Date(item.date).toLocaleString(
-      language==="ru" ? "ru-RU" : "en-US"
-    );
-
-    const values = document.createElement("span");
-    values.textContent =
-      "↓ "+item.down+" Mbps  |  ↑ "+
-      (item.up===null ? "—" : item.up+" Mbps")+
-      "  |  "+item.ping+" ms";
-
-    row.appendChild(date);
-    row.appendChild(values);
-    container.appendChild(row);
+  list.innerHTML="";
+  historyData.forEach(item=>{
+    const div=document.createElement("div");
+    div.className="history-item";
+    div.textContent=item.date+" — "+item.down+" Mbps";
+    list.appendChild(div);
   });
 }
 
-$("clearHistory").addEventListener("click",()=>{
-  history = [];
-  saveHistory();
+function clearHistory(){
+  historyData=[];
+  localStorage.setItem("wboost_history","[]");
   renderHistory();
-  drawChart();
-  $("message").textContent = t("cleared");
-});
+}
 
 function drawChart(){
-  const canvas = $("chart");
-  const ctx = canvas.getContext("2d");
-
-  const width = canvas.width;
-  const height = canvas.height;
-
-  ctx.clearRect(0,0,width,height);
-
-  ctx.strokeStyle = "#40516a";
-  ctx.lineWidth = 1;
-
-  for(let i=1;i<=4;i++){
-    const y = height-(height/5)*i;
-    ctx.beginPath();
-    ctx.moveTo(35,y);
-    ctx.lineTo(width-10,y);
-    ctx.stroke();
-  }
-
-  if(history.length===0){
-    ctx.fillStyle = "#a8b8cc";
-    ctx.font = "16px Arial";
-    ctx.fillText("—",width/2,height/2);
-    return;
-  }
-
-  const values = [...history].reverse();
-  const max = Math.max(10,...values.map(item=>item.down))*1.2;
-  const step = (width-55)/Math.max(values.length-1,1);
-
-  ctx.strokeStyle = "#38bdf8";
-  ctx.lineWidth = 3;
+  const canvas=$("chart");
+  if(!canvas)return;
+  const ctx=canvas.getContext("2d");
+  const w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  const values=chartValues.length?chartValues:
+    historyData.slice(0,10).reverse().map(x=>Number(x.down)||0);
+  if(!values.length)return;
+  const max=Math.max(10,...values);
+  ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue("--accent").trim();
+  ctx.lineWidth=4;
   ctx.beginPath();
-
-  values.forEach((item,index)=>{
-    const x = 35+index*step;
-    const y = height-15-(item.down/max)*(height-35);
-
-    if(index===0) ctx.moveTo(x,y);
-    else ctx.lineTo(x,y);
+  values.forEach((v,i)=>{
+    const x=20+i*(w-40)/Math.max(1,values.length-1);
+    const y=h-20-(v/max)*(h-40);
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
   });
-
   ctx.stroke();
-
-  values.forEach((item,index)=>{
-    const x = 35+index*step;
-    const y = height-15-(item.down/max)*(height-35);
-
-    ctx.fillStyle = "#38bdf8";
-    ctx.beginPath();
-    ctx.arc(x,y,4,0,Math.PI*2);
-    ctx.fill();
-  });
 }
 
-setLanguage(language);
+window.addEventListener("online",updateNetwork);
+window.addEventListener("offline",updateNetwork);
+
+$("themeSetting").value=localStorage.getItem("wboost_theme")||"dark";
+setLanguage(lang);
+setTheme($("themeSetting").value);
+updateNetwork();
 renderHistory();
-drawChart();
 </script>
 </body>
 </html>
