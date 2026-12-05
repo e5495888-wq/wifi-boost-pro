@@ -1,0 +1,9 @@
+{
+  "name": "WiFi BOOST PRO",
+  "short_name": "WiFi BOOST",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "description": "Диагностика и помощник Wi-Fi соединения"
+}

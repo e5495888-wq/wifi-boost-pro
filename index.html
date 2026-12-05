@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="WiFi BOOST PRO — проверка и диагностика интернет-соединения">
+<link rel="manifest" href="manifest.json">
+<title>WiFi BOOST PRO</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#141f30;--panel2:#1b2a3e;--line:#2b3c52;--muted:#9aabc0;--green:#35d39a;--blue:#70b7ff;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#14243a 0,#0b1220 46%);color:#f4f7fb;font:15px system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:14px;background:#153e39;display:grid;place-items:center;font-size:24px}.brand h1{font-size:19px;letter-spacing:.4px;margin:0}.brand p{font-size:11px;color:var(--muted);margin:3px 0 0}.tag{font-size:11px;color:var(--green);border:1px solid #286b59;border-radius:99px;padding:6px 9px}
+.hero,.card{background:rgba(20,31,48,.96);border:1px solid var(--line);border-radius:20px;padding:19px;margin-top:16px;box-shadow:0 12px 32px #0002}.hero{text-align:center;padding:24px 18px}.eyebrow{font-size:11px;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}.signal{font-size:50px;margin:10px 0 2px}.status{font-size:23px;font-weight:750;margin:5px 0}.hint{font-size:13px;color:var(--muted);margin:5px 0 16px}
+button{border:0;border-radius:13px;background:linear-gradient(100deg,#159b70,#25bd89);color:#041a13;font-weight:800;font-size:14px;padding:15px 18px;width:100%;cursor:pointer}button.secondary{background:#22344a;color:#e9f3ff;border:1px solid #3b526c}button:disabled{opacity:.55}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:13px}.metric{background:#0e1928;border:1px solid #26384e;border-radius:15px;padding:14px}.metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.metric strong{font-size:21px}.metric em{font-size:11px;color:var(--muted);font-style:normal;margin-left:3px}
+.card h2{font-size:16px;margin:0 0 13px}.rowline{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #29394d}.rowline:last-child{border:0}.rowline span:first-child{color:var(--muted)}.rowline span:last-child{text-align:right}.note{background:#102b29;border:1px solid #23584d;color:#baf4df;border-radius:13px;padding:13px;font-size:13px;line-height:1.5}.muted{color:var(--muted);font-size:12px;line-height:1.5}.history{padding-left:18px;color:#d8e4f2;font-size:13px}.history li{margin:8px 0}.footer{text-align:center;color:#70839a;font-size:11px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand"><div class="logo">📶</div><div><h1>WIFI BOOST PRO</h1><p>Диагностика и помощник сети</p></div></div>
+    <span class="tag">BETA 1.0</span>
+  </div>
+
+  <section class="hero">
+    <div class="eyebrow">СОСТОЯНИЕ ПОДКЛЮЧЕНИЯ</div>
+    <div class="signal" id="signalIcon">◉</div>
+    <div class="status" id="status">Готов к проверке</div>
+    <div class="hint" id="statusHint">Нажми кнопку, чтобы проверить доступность интернета</div>
+    <button id="checkBtn">ПРОВЕРИТЬ СОЕДИНЕНИЕ</button>
+  </section>
+
+  <section class="grid">
+    <div class="metric"><small>ОТКЛИК ПРОВЕРКИ</small><strong id="latency">—</strong><em>мс</em></div>
+    <div class="metric"><small>ТИП СЕТИ</small><strong id="netType">—</strong></div>
+    <div class="metric"><small>ИНТЕРНЕТ</small><strong id="online">—</strong></div>
+    <div class="metric"><small>ЭКОНОМИЯ ДАННЫХ</small><strong id="saveData">—</strong></div>
+  </section>
+
+  <section class="card">
+    <h2>Информация об устройстве</h2>
+    <div class="rowline"><span>Подключение</span><span id="connection">Не определено</span></div>
+    <div class="rowline"><span>Браузерная поддержка сети</span><span id="support">Проверяется</span></div>
+    <div class="rowline"><span>Состояние интернета</span><span id="internetState">Ожидание</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Умная оптимизация</h2>
+    <p class="muted">Приложение не может усилить радиосигнал телефона программно, но поможет найти причины слабого соединения.</p>
+    <div class="note" id="advice">Запусти проверку, чтобы получить рекомендации для твоего подключения.</div>
+    <button class="secondary" id="tipsBtn" style="margin-top:12px">ПОКАЗАТЬ СОВЕТЫ</button>
+  </section>
+
+  <section class="card">
+    <h2>История проверок</h2>
+    <ol class="history" id="history"><li>Пока проверок нет</li></ol>
+    <button class="secondary" id="clearBtn" style="margin-top:8px">ОЧИСТИТЬ ИСТОРИЮ</button>
+  </section>
+  <p class="footer">WiFi BOOST PRO · Показатели зависят от возможностей браузера и устройства</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+function updateNetworkInfo(){
+  $('online').textContent = navigator.onLine ? 'В сети' : 'Нет';
+  $('internetState').textContent = navigator.onLine ? 'Подключено' : 'Отключено';
+  $('connection').textContent = conn ? (conn.type || conn.effectiveType || 'Доступно') : 'Ограничено браузером';
+  $('netType').textContent = conn ? (conn.effectiveType || conn.type || 'Доступен') : 'Авто';
+  $('saveData').textContent = conn && conn.saveData ? 'Вкл.' : 'Выкл.';
+  $('support').textContent = conn ? 'Расширенная' : 'Базовая';
+}
+function addHistory(text){
+  const list=$('history');
+  if(list.children.length===1 && list.textContent.includes('Пока')) list.innerHTML='';
+  const li=document.createElement('li'); li.textContent=text; list.prepend(li);
+  while(list.children.length>5) list.lastElementChild.remove();
+}
+async function check(){
+  const btn=$('checkBtn'); btn.disabled=true; btn.textContent='ПРОВЕРКА...';
+  $('status').textContent='Проверяем соединение'; $('statusHint').textContent='Измеряем время ответа тестового сервера';
+  updateNetworkInfo();
+  if(!navigator.onLine){
+    $('signalIcon').textContent='!';
+    $('status').textContent='Нет подключения';
+    $('statusHint').textContent='Устройство сообщает, что интернет недоступен';
+    $('latency').textContent='—'; $('advice').textContent='Проверь, включён ли Wi-Fi, подключена ли нужная сеть и работает ли роутер.';
+    addHistory(new Date().toLocaleTimeString()+' — нет подключения');
+    btn.disabled=false;btn.textContent='ПОВТОРИТЬ ПРОВЕРКУ';return;
+  }
+  try{
+    const start=performance.now();
+    await fetch('https://www.gstatic.com/generate_204?t='+Date.now(),{mode:'no-cors',cache:'no-store'});
+    const ms=Math.round(performance.now()-start);
+    $('latency').textContent=ms;
+    $('signalIcon').textContent='◉';
+    $('status').textContent='Интернет доступен';
+    $('statusHint').textContent='Это время ответа тестового сервера, не точный игровой ping';
+    let advice='Соединение доступно. Для лучшего результата проверь скорость на нескольких сервисах.';
+    if(ms>800) advice='Ответ сервера очень медленный. Попробуй приблизиться к роутеру, временно отключить загрузки и проверить соединение ещё раз.';
+    else if(ms>300) advice='Ответ сервера замедлен. Проверь, не перегружена ли сеть, и попробуй подключиться к другой Wi-Fi точке или диапазону.';
+    else if(ms<100) advice='Ответ сервера быстрый. Если видео или игры тормозят, проверь скорость и стабильность отдельно.';
+    $('advice').textContent=advice;
+    addHistory(new Date().toLocaleTimeString()+' — ответ '+ms+' мс');
+  }catch(e){
+    $('status').textContent='Проверка не удалась';
+    $('statusHint').textContent='Сервер проверки мог быть недоступен';
+    $('advice').textContent='Попробуй позже или открой другой сайт для проверки интернета.';
+    addHistory(new Date().toLocaleTimeString()+' — ошибка проверки');
+  }
+  updateNetworkInfo();btn.disabled=false;btn.textContent='ПРОВЕРИТЬ ЕЩЁ РАЗ';
+}
+$('checkBtn').addEventListener('click',check);
+$('tipsBtn').addEventListener('click',()=>{$('advice').textContent='• Поставь роутер на открытое место, выше пола. • Не прячь его в шкаф. • Для дальних комнат часто лучше 2,4 ГГц; для близких устройств 5 ГГц может быть быстрее. • Перезапускай роутер только если соединение зависло. • Обнови прошивку роутера через официальное приложение или панель управления.';});
+$('clearBtn').addEventListener('click',()=>{$('history').innerHTML='<li>Пока проверок нет</li>';});
+window.addEventListener('online',updateNetworkInfo);window.addEventListener('offline',updateNetworkInfo);
+updateNetworkInfo();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
